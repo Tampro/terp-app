@@ -1,35 +1,26 @@
-// Metro config for an npm-workspaces app (Expo's default monorepo support + an explicit map for @terp/*).
-// Seen 2026-12-01 on Windows: Metro sometimes fails with "Unable to resolve module @terp/ui" although the
-// node_modules/@terp/* symlinks exist (random file, random run; from Git Bash and PowerShell, with and without --clear).
-// Root cause not found. Mapping each workspace package to its real folder removes the dependency on the symlinks.
-// Drive letters are upper-cased so every root has one spelling (jest needed that, see jest.workspace-config.js).
+// Metro config: Expo's defaults (monorepo support included) + an explicit map for the @terp/* workspace packages.
+// Seen 2026-12-01 on Windows: Metro sometimes failed with "Unable to resolve module @terp/ui" although the
+// node_modules/@terp/* symlinks existed (random file, random run; Git Bash and PowerShell, with and without --clear).
+// Root cause not found. Resolving @terp/<name> to packages/<name>/src/index.ts removes the dependency on the symlinks.
+// Keep projectRoot / watchFolders / nodeModulesPaths at Expo's defaults (expo-doctor checks them).
 const fs = require('node:fs');
 const path = require('node:path');
 const { getDefaultConfig } = require('expo/metro-config');
 
-const upperDrive = (p) => p.replace(/^[a-z]:/, (d) => d.toUpperCase());
+const config = getDefaultConfig(__dirname);
 
-const projectRoot = upperDrive(__dirname);
-const workspaceRoot = upperDrive(path.resolve(projectRoot, '../..'));
-const packagesDir = path.join(workspaceRoot, 'packages');
-
-/** @terp/<name> → packages/<name> for every workspace package. */
+const packagesDir = path.resolve(__dirname, '../../packages');
 const terpPackages = Object.fromEntries(
   fs
     .readdirSync(packagesDir, { withFileTypes: true })
     .filter((d) => d.isDirectory() && fs.existsSync(path.join(packagesDir, d.name, 'package.json')))
-    .map((d) => [`@terp/${d.name}`, path.join(packagesDir, d.name)]),
+    .map((d) => [`@terp/${d.name}`, path.join(packagesDir, d.name, 'src', 'index.ts')]),
 );
-
-const config = getDefaultConfig(projectRoot);
-config.projectRoot = projectRoot;
-config.watchFolders = [workspaceRoot];
-config.resolver.nodeModulesPaths = [path.join(projectRoot, 'node_modules'), path.join(workspaceRoot, 'node_modules')];
 
 const defaultResolve = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  const target = terpPackages[moduleName];
-  if (target) return { type: 'sourceFile', filePath: path.join(target, 'src', 'index.ts') };
+  const filePath = terpPackages[moduleName];
+  if (filePath) return { type: 'sourceFile', filePath };
   return (defaultResolve ?? context.resolveRequest)(context, moduleName, platform);
 };
 

@@ -36,6 +36,7 @@ export default function Account() {
           {!!c.member.joinedAt && (
             <AppText muted>{t('shop.account.member', { date: new Date(c.member.joinedAt).toLocaleDateString(lang) })}</AppText>
           )}
+          <Button testID="account-orders" title={t('ord.title')} onPress={() => router.push('/orders')} />
           <Button testID="account-logout" variant="secondary" title={t('shop.account.logout')} onPress={() => customer.logout()} />
         </Card>
       ) : c.status === 'needsJoin' ? (

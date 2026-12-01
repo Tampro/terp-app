@@ -22,6 +22,7 @@ export default function ShopTabs() {
       <Tabs.Screen name="index" options={{ title: t('shop.title'), tabBarLabel: t('shop.tab.home'), tabBarButtonTestID: 'tab-home', tabBarIcon: icon('home-outline') }} />
       <Tabs.Screen name="categories" options={{ title: t('shop.tab.categories'), tabBarButtonTestID: 'tab-categories', tabBarIcon: icon('grid-outline') }} />
       <Tabs.Screen name="search" options={{ title: t('shop.tab.search'), tabBarButtonTestID: 'tab-search', tabBarIcon: icon('search-outline') }} />
+      <Tabs.Screen name="cart" options={{ title: t('shop.tab.cart'), tabBarButtonTestID: 'tab-cart', tabBarIcon: icon('cart-outline') }} />
       <Tabs.Screen name="account" options={{ title: t('shop.tab.account'), tabBarButtonTestID: 'tab-account', tabBarIcon: icon('person-outline') }} />
     </Tabs>
   );

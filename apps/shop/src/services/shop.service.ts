@@ -47,6 +47,8 @@ export interface ItemRow {
   salePrice?: number | string;
   purchaseLimitQty?: number | null;
   soldOut?: boolean;
+  /** 19+ (alcohol): cart / order refuse it (ORD_029) until the customer is age-verified (FR-COM-003) */
+  is19Plus?: boolean;
   mainImageUrl?: string | null;
 }
 
@@ -135,6 +137,8 @@ export interface Member {
   status?: string;
   joinedAt?: string;
   marketingAgreed?: boolean;
+  /** passed the (interim) 19+ age verification */
+  ageVerified?: boolean;
 }
 
 export interface Address {
@@ -161,4 +165,9 @@ export const MemberApi = {
       body: { termsAgreed: true, privacyAgreed: true, marketingAgreed, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION },
     }),
   addresses: () => api.request<Address[]>(me('/addresses')),
+  /**
+   * Interim 19+ verification (member-service stub, terp-be #140): marks me verified without a real check; MEM_009 where the
+   * stub is off (production). TODO(assumption): the real identity-verification flow replaces it behind the same field.
+   */
+  verifyAge: () => api.request<Member>(me('/age-verification'), { method: 'POST' }),
 };

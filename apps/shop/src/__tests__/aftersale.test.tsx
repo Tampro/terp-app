@@ -3,7 +3,7 @@ import { languageStore } from '@terp/i18n';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import Aftersale from '@/app/orders/aftersale';
-import { GradeCard } from '@/components/grade-card';
+import { GradeCard, nextKey } from '@/components/grade-card';
 import { customer } from '@/lib/customer';
 import { AftersaleApi, pickedLines } from '@/services/aftersale.service';
 import { OrderApi } from '@/services/order.service';
@@ -69,6 +69,12 @@ describe('Grade card', () => {
     jest.spyOn(AftersaleApi, 'grade').mockResolvedValue({ grade: 'SILVER', next: { grade: 'GOLD', spendMissing: 50000, ordersMissing: 2 }, running: { spend: 150000, orders: 4 } });
     await render(<GradeCard />);
     expect(await screen.findByTestId('grade-name')).toHaveTextContent('Silver');
-    expect(screen.getByTestId('grade-next')).toHaveTextContent('Còn ₩50,000 hoặc 2 đơn nữa để lên Gold');
+    expect(screen.getByTestId('grade-next')).toHaveTextContent('Còn ₩50,000 và 2 đơn nữa để lên Gold');
+  });
+
+  it('only what is still missing (both conditions are needed)', () => {
+    expect(nextKey(9000, 0)).toBe('gr.nextSpend');
+    expect(nextKey(0, 2)).toBe('gr.nextOrders');
+    expect(nextKey(1, 1)).toBe('gr.nextBoth');
   });
 });

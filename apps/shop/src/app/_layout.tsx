@@ -44,6 +44,7 @@ function Navigator() {
           <Stack.Screen name="mileage" options={{ title: t('mil.title') }} />
           <Stack.Screen name="help/index" options={{ title: t('help.title') }} />
           <Stack.Screen name="help/[page]" options={{ title: '' }} />
+          <Stack.Screen name="callback" options={{ headerShown: false }} />
           <Stack.Screen name="reviews/index" options={{ title: t('rv.mine') }} />
           <Stack.Screen name="reviews/item" options={{ title: '' }} />
           <Stack.Screen name="reviews/write" options={{ title: '' }} />

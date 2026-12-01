@@ -1,6 +1,6 @@
 import { useT } from '@terp/i18n';
 import { AppText, Button, Card, ErrorView, Loading, Screen, useTheme } from '@terp/ui';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 
@@ -105,6 +105,15 @@ function OrderScreen() {
               {l.cancelledQuantity ? ` (${t('ord.cancelledQty', { n: l.cancelledQuantity })})` : ''}
             </AppText>
             <AppText>{formatWon(l.lineTotal)}</AppText>
+            {/* C-13: one review per delivered item (the backend refuses a second one or after 30 days) */}
+            {o.deliveryStatus === 'DELIVERED' && !!l.itemId && (l.quantity ?? 0) > (l.cancelledQuantity ?? 0) && (
+              <Button
+                testID={`order-review-${l.itemId}`}
+                variant="ghost"
+                title={t('rv.write')}
+                onPress={() => router.push({ pathname: '/reviews/write', params: { orderNo, itemId: String(l.itemId), itemName: l.name ?? '' } })}
+              />
+            )}
           </View>
         ))}
       </Card>
@@ -146,6 +155,12 @@ function OrderScreen() {
       )}
       {/* C-12a: returns / exchanges only once the order is delivered (backend RET_001) */}
       {o.deliveryStatus === 'DELIVERED' && <AftersaleSection orderNo={orderNo} />}
+      <Button
+        testID="order-ask"
+        variant="ghost"
+        title={t('iq.askAboutOrder')}
+        onPress={() => router.push({ pathname: '/inquiries/ask', params: { orderNo } })}
+      />
       {canCancel(o.status) ? (
         <Button testID="order-cancel" variant="danger" title={t('ord.cancel')} onPress={cancel} />
       ) : o.status === 'PAID' ? (

@@ -7,6 +7,7 @@ import { LeaveCard } from '@/components/leave-card';
 import { formatDate } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { useLoad } from '@/lib/use-load';
+import { errorText } from '@/lib/errors';
 import {
   announcementRows,
   AttendanceApi,
@@ -63,14 +64,14 @@ export default function Home() {
             <ClockCard today={today.data} onChanged={() => Promise.all([today.reload(), leave.reload()]).then(() => undefined)} />
           ) : today.error ? (
             <Card>
-              <ErrorView message={today.error.message} onRetry={today.reload} retryLabel={t('state.retry')} testID="clock-load-error" />
+              <ErrorView message={errorText(today.error, t)} onRetry={today.reload} retryLabel={t('state.retry')} testID="clock-load-error" />
             </Card>
           ) : null}
           {leave.data ? (
             <LeaveCard leave={leave.data} />
           ) : leave.error ? (
             <Card>
-              <ErrorView message={leave.error.message} onRetry={leave.reload} retryLabel={t('state.retry')} testID="leave-load-error" />
+              <ErrorView message={errorText(leave.error, t)} onRetry={leave.reload} retryLabel={t('state.retry')} testID="leave-load-error" />
             </Card>
           ) : null}
         </>

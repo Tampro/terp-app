@@ -51,6 +51,11 @@ function Navigator() {
             <Stack.Screen name="profile/edit" options={{ title: t('me.edit') }} />
             <Stack.Screen name="profile/password" options={{ title: t('me.password') }} />
             <Stack.Screen name="settings" options={{ title: t('me.settings') }} />
+            <Stack.Screen name="documents" options={{ title: t('me.documents') }} />
+            <Stack.Screen name="records" options={{ title: t('me.records') }} />
+            <Stack.Screen name="calendar" options={{ title: t('me.calendar') }} />
+            <Stack.Screen name="interviews" options={{ title: t('me.interviews') }} />
+            <Stack.Screen name="approvals" options={{ title: t('me.approvals') }} />
             <Stack.Screen name="scan" options={{ title: t('scan.title') }} />
             <Stack.Screen name="pay" options={{ title: t('pay.title') }} />
           </Stack.Protected>

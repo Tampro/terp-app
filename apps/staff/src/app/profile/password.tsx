@@ -7,7 +7,7 @@ import { Alert } from 'react-native';
 import { useForm } from 'react-hook-form';
 
 import { FormField } from '@/components/form-field';
-import { ApiError } from '@/lib/api';
+import { errorText } from '@/lib/errors';
 import { getChangePasswordSchema, type TChangePasswordSchema } from '@/lib/schemas';
 import { session } from '@/lib/session';
 import { MeApi } from '@/services/staff.service';
@@ -31,7 +31,7 @@ export default function ChangePassword() {
       Alert.alert(t('me.password'), t('pw.changed'));
       await session.signOut();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : String(e));
+      setError(errorText(e, t));
     }
   });
 

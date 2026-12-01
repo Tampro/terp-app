@@ -145,6 +145,9 @@ export interface Address {
   postcode?: string;
   address1?: string;
   address2?: string | null;
+  lat?: number | string;
+  lon?: number | string;
+  deliveryNote?: string | null;
   isDefault?: boolean;
   servingStore?: { id?: string; name?: string; orderableNow?: boolean; opensAt?: string | null } | null;
 }
@@ -161,4 +164,26 @@ export const MemberApi = {
       body: { termsAgreed: true, privacyAgreed: true, marketingAgreed, termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION },
     }),
   addresses: () => api.request<Address[]>(me('/addresses')),
+};
+
+/** Address form (member-service AddressForm); lat / lon come from the phone's location (no geocoding API). */
+export interface AddressInput {
+  label: string;
+  recipientName: string;
+  phone: string;
+  postcode: string;
+  address1: string;
+  address2?: string;
+  lat: number;
+  lon: number;
+  deliveryNote?: string;
+  isDefault?: boolean;
+}
+
+/** At most 10 addresses (MEM_008); the first is default; deleting the default promotes the newest; MEM_007 = not mine. */
+export const AddressApi = {
+  add: (form: AddressInput) => api.request<Address>(me('/addresses'), { method: 'POST', body: form }),
+  update: (id: string, form: AddressInput) => api.request<Address>(me(`/addresses/${enc(id)}`), { method: 'PUT', body: form }),
+  makeDefault: (id: string) => api.request<Address>(me(`/addresses/${enc(id)}/default`), { method: 'PUT' }),
+  remove: (id: string) => api.request<null>(me(`/addresses/${enc(id)}`), { method: 'DELETE' }),
 };

@@ -9,6 +9,8 @@ const root = path.resolve(__dirname).replace(/^[a-z]:/, (d) => d.toUpperCase());
 
 module.exports = {
   preset: 'jest-expo',
+  // Screen tests render a full tree; with every file in parallel (and on CI runners) 5 s was too tight (seen 2026-12-01).
+  testTimeout: 15000,
   moduleNameMapper: {
     '^@terp/([^/]+)$': path.join(root, 'packages', '$1', 'src', 'index.ts'),
   },

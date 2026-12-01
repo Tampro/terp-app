@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FormField } from '@/components/form-field';
-import { ApiError } from '@/lib/api';
+import { errorText } from '@/lib/errors';
 import { pendingLogin } from '@/lib/pending-login';
 import { getInitialPasswordSchema, type TInitialPasswordSchema } from '@/lib/schemas';
 import { session } from '@/lib/session';
@@ -36,7 +36,7 @@ export default function InitialPassword() {
       pendingLogin.clear();
       await session.signedIn();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : String(e));
+      setError(errorText(e, t));
     }
   });
 

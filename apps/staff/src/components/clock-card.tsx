@@ -3,6 +3,7 @@ import { AppText, Button, Card, useTheme } from '@terp/ui';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { errorText } from '@/lib/errors';
 import { ApiError } from '@/lib/api';
 import { formatTime } from '@/lib/format';
 import { AttendanceApi, type Today } from '@/services/staff.service';
@@ -54,7 +55,7 @@ export function ClockCard({ today, onChanged }: { today: Today; onChanged: () =>
       {error && (
         <View style={{ gap: 4 }}>
           <AppText testID="clock-error" color={theme.colors.danger}>
-            {error.message}
+            {errorText(error, t)}
           </AppText>
           {error.code === 'ATT_054' && <AppText muted>{t('clock.ipNote')}</AppText>}
         </View>

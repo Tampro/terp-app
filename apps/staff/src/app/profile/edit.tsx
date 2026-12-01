@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FormField } from '@/components/form-field';
-import { ApiError } from '@/lib/api';
+import { errorText } from '@/lib/errors';
 import { getProfileSchema, type TProfileSchema } from '@/lib/schemas';
 import { session } from '@/lib/session';
 import { useLoad } from '@/lib/use-load';
@@ -34,7 +34,7 @@ export default function EditProfile() {
 
   if (profile.loading) return <Loading />;
   if (profile.error || !profile.data)
-    return <ErrorView message={profile.error?.message ?? '-'} onRetry={profile.reload} retryLabel={t('state.retry')} />;
+    return <ErrorView message={errorText(profile.error, t)} onRetry={profile.reload} retryLabel={t('state.retry')} />;
 
   const p = profile.data;
   const submit = form.handleSubmit(async (v) => {
@@ -49,7 +49,7 @@ export default function EditProfile() {
       await session.refreshMe();
       router.back();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : String(e));
+      setError(errorText(e, t));
     }
   });
 

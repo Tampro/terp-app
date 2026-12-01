@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 
 import { FormField } from '@/components/form-field';
 import { LanguageSwitch } from '@/components/language-switch';
+import { errorText } from '@/lib/errors';
 import { ApiError, AuthApi } from '@/lib/api';
 import { pendingLogin } from '@/lib/pending-login';
 import { getLoginSchema, type TLoginSchema } from '@/lib/schemas';
@@ -37,7 +38,7 @@ export default function Login() {
         router.push('/initial-password');
         return;
       }
-      setError(e instanceof ApiError ? e.message : String(e));
+      setError(errorText(e, t));
     }
   });
 

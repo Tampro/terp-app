@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FormField } from '@/components/form-field';
-import { ApiError } from '@/lib/api';
+import { errorText } from '@/lib/errors';
 import { getForgotSchema, type TForgotSchema } from '@/lib/schemas';
 import { AuthFlowApi } from '@/services/staff.service';
 
@@ -31,7 +31,7 @@ export default function ForgotPassword() {
       await AuthFlowApi.forgotPassword(email.trim());
       setSentTo(email.trim());
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : String(e));
+      setError(errorText(e, t));
     }
   });
 

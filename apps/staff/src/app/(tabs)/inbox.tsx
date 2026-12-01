@@ -3,6 +3,7 @@ import { AppText, Button, EmptyView, ErrorView, Loading, useTheme } from '@terp/
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 
+import { errorText } from '@/lib/errors';
 import { ApiError } from '@/lib/api';
 import { useCompanyTimeZone } from '@/lib/company';
 import { formatInstant } from '@/lib/format';
@@ -83,7 +84,7 @@ export default function Inbox() {
       unread.set(0);
       await load(0, 'refresh');
     } catch (e) {
-      setActionError(e instanceof ApiError ? e.message : String(e));
+      setActionError(errorText(e, t));
     }
   }
 
@@ -92,7 +93,7 @@ export default function Inbox() {
     return error.code === 'NTF_007' ? (
       <EmptyView title={t('inbox.noCompany')} testID="inbox-no-company" />
     ) : (
-      <ErrorView message={error.message} onRetry={() => load(0, 'first')} retryLabel={t('state.retry')} testID="inbox-error" />
+      <ErrorView message={errorText(error, t)} onRetry={() => load(0, 'first')} retryLabel={t('state.retry')} testID="inbox-error" />
     );
 
   return (
@@ -117,7 +118,7 @@ export default function Inbox() {
           </View>
           {!!(actionError || error) && (
             <AppText testID="inbox-action-error" color={theme.colors.danger}>
-              {actionError || error?.message}
+              {actionError || errorText(error, t)}
             </AppText>
           )}
         </View>

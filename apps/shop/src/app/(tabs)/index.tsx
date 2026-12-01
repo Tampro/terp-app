@@ -1,5 +1,5 @@
 import { useT } from '@terp/i18n';
-import { AppText, ErrorView, Loading, useTheme } from '@terp/ui';
+import { AppText, Button, ErrorView, Loading, useTheme } from '@terp/ui';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
@@ -19,6 +19,11 @@ export default function Home() {
   const { width } = useWindowDimensions();
   const store = useSelectedStore();
   const home = useLoad(() => ShopApi.home(store?.id), [store?.id]);
+  // C-22 sub-pages: MENU shop categories (a failure only hides the row)
+  const menu = useLoad(() => ShopApi.shopCategories('MENU').catch(() => []));
+  const openCollection = (id?: string, name?: string) => {
+    if (id) router.push({ pathname: '/collection/[id]', params: { id, name: name ?? '' } });
+  };
 
   function openBanner(b: Banner) {
     if (b.linkType === 'ITEM' && b.linkTarget) router.push({ pathname: '/item/[id]', params: { id: b.linkTarget } });
@@ -43,6 +48,13 @@ export default function Home() {
         <ErrorView message={errorText(home.error, t)} onRetry={home.reload} retryLabel={t('state.retry')} testID="home-error" />
       ) : (
         <>
+          {(menu.data?.length ?? 0) > 0 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} testID="home-menu">
+              {(menu.data ?? []).map((m) => (
+                <Button key={m.id} testID={`menu-${m.id}`} variant="secondary" title={m.name ?? ''} onPress={() => openCollection(m.id, m.name)} />
+              ))}
+            </ScrollView>
+          )}
           {banners.length > 0 && (
             <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} testID="home-banners">
               {banners.map((b, i) => (
@@ -59,7 +71,12 @@ export default function Home() {
           {themes.map((th, i) =>
             th.items && th.items.length > 0 ? (
               <View key={th.id ?? String(i)} style={{ gap: 8 }} testID={`theme-${th.id}`}>
-                <AppText variant="subtitle">{th.name ?? ''}</AppText>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <AppText variant="subtitle" style={{ flex: 1 }}>
+                    {th.name ?? ''}
+                  </AppText>
+                  <Button testID={`theme-${th.id}-all`} variant="ghost" title={t('shop.seeAll')} onPress={() => openCollection(th.id, th.name)} />
+                </View>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
                   {th.items.map((it) => (
                     <ItemCard key={it.itemId} item={it} width={cardWidth} />

@@ -345,6 +345,7 @@ const vi: Record<AppKey, string> = {
   'mil.t.CLAWBACK': 'Thu hồi (trả hàng)',
   'acc.leave': 'Rời shop',
   'acc.leaveConfirm': 'Rời Homeplus Express? Tài khoản đăng nhập vẫn giữ; có thể gia nhập lại sau 5 ngày.',
+  'shop.seeAll': 'Xem tất cả',
   'shop.share': 'Chia sẻ',
   'shop.recent': 'Đã xem gần đây',
   'shop.recentClear': 'Xoá',

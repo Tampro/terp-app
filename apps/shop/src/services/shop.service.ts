@@ -90,6 +90,13 @@ export interface Home {
   supportSlug?: string | null;
 }
 
+/** Storefront shop category (Back Office › Express storefront): MENU = sub-pages (Best, new items, …), THEME_* = home rows. */
+export interface ShopCategory {
+  id?: string;
+  name?: string;
+  placement?: 'MENU' | 'THEME_TOP' | 'THEME_BOTTOM';
+}
+
 export interface SearchResult {
   query?: string;
   /** typo / synonym corrected query actually used */
@@ -112,6 +119,11 @@ export const ShopApi = {
   item: (storeId: string, itemId: string) => api.request<ItemDetail>(pub(`/stores/${enc(storeId)}/items/${enc(itemId)}`), { auth: false }),
   search: (storeId: string, q: string, page = 0) =>
     api.request<SearchResult>(withQuery(pub(`/stores/${enc(storeId)}/search`), { q, page, size: 20 }), { auth: false }),
+  shopCategories: (placement: 'MENU' | 'THEME_TOP' | 'THEME_BOTTOM' = 'MENU') =>
+    api.request<ShopCategory[]>(withQuery(pub('/shop-categories'), { placement }), { auth: false }),
+  /** In the category's order, only items on sale at the store; STO_026 = category switched off / deleted. */
+  shopCategoryItems: (storeId: string, id: string) =>
+    api.request<ItemRow[]>(pub(`/stores/${enc(storeId)}/shop-categories/${enc(id)}/items`), { auth: false }),
   popularKeywords: () => api.request<PopularKeywords>(pub('/popular-keywords'), { auth: false }),
 };
 

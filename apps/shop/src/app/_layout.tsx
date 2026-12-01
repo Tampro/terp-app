@@ -35,6 +35,7 @@ function Navigator() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="item/[id]" options={{ title: '' }} />
           <Stack.Screen name="category/[id]" options={{ title: '' }} />
+          <Stack.Screen name="collection/[id]" options={{ title: '' }} />
           <Stack.Screen name="store" options={{ title: t('shop.store.choose'), presentation: 'modal' }} />
           <Stack.Screen name="checkout" options={{ title: t('co.title') }} />
           <Stack.Screen name="orders/index" options={{ title: t('ord.title') }} />

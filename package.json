@@ -11,6 +11,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "e2e:staff": "npm run test:staff -w @terp/e2e"
+    "e2e:staff": "npm run test:staff -w @terp/e2e",
+    "shop": "npm run start -w @terp/shop"
   }
 }

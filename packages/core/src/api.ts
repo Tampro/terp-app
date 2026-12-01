@@ -77,6 +77,11 @@ export interface ApiClientConfig {
   language?: () => string;
   /** IANA zone sent as X-Client-Timezone (login history). */
   timezone?: () => string | undefined;
+  /**
+   * How to trade a refresh token for new tokens. Default: ERP staff `POST /v1/auth/refresh-token`. The shop app passes
+   * the customer realm's Keycloak token endpoint instead (customer tokens never go through the IAM auth API).
+   */
+  refresh?: (refreshToken: string) => Promise<Tokens>;
   /** Called once when the session is gone (refresh failed): the app clears caches and shows login. */
   onSessionExpired?: () => void;
   fetch?: typeof fetch;
@@ -94,14 +99,20 @@ export function createApiClient(config: ApiClientConfig) {
       const current = await config.storage.get();
       if (!current?.refreshToken) return false;
       try {
-        const res = await doFetch(`${config.baseUrl}/v1/auth/refresh-token`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ refreshToken: current.refreshToken }),
-        });
-        const json = (await res.json().catch(() => null)) as ApiMessage<Tokens> | null;
-        if (!res.ok || !json?.data?.accessToken) throw new Error('refresh failed');
-        await config.storage.set(json.data);
+        let next: Tokens | undefined;
+        if (config.refresh) next = await config.refresh(current.refreshToken);
+        else {
+          const res = await doFetch(`${config.baseUrl}/v1/auth/refresh-token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ refreshToken: current.refreshToken }),
+          });
+          const json = (await res.json().catch(() => null)) as ApiMessage<Tokens> | null;
+          if (!res.ok) throw new Error('refresh failed');
+          next = json?.data;
+        }
+        if (!next?.accessToken) throw new Error('refresh failed');
+        await config.storage.set(next);
         return true;
       } catch {
         await config.storage.set(null);

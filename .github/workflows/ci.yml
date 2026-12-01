@@ -1,6 +1,6 @@
 name: CI
 
-# PR + main: quality gates and an Android bundle. EAS jobs run only when the EXPO_TOKEN secret exists:
+# PR + main: quality gates and an Android bundle of each app (staff, shop). EAS jobs run only when the EXPO_TOKEN secret exists:
 # - PR with the label "build:preview" → EAS preview build (Android, internal APK)
 # - push to main → EAS Update on the "preview" channel
 on:
@@ -31,9 +31,12 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test -- --ci
-      - name: Android bundle (Metro resolves every workspace import)
+      - name: Android bundle, staff app (Metro resolves every workspace import)
         working-directory: apps/staff
-        run: npx expo export --platform android --output-dir ${{ runner.temp }}/bundle
+        run: npx expo export --platform android --output-dir ${{ runner.temp }}/bundle-staff
+      - name: Android bundle, shop app
+        working-directory: apps/shop
+        run: npx expo export --platform android --output-dir ${{ runner.temp }}/bundle-shop
 
   eas-preview-build:
     name: EAS preview build (Android)

@@ -1,0 +1,79 @@
+import { useT } from '@terp/i18n';
+import { AppText, Card, EmptyView, ErrorView, Loading, Screen, useTheme } from '@terp/ui';
+import { Image } from 'expo-image';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { ScrollView, useWindowDimensions } from 'react-native';
+
+import { StoreBar } from '@/components/store-bar';
+import { errorText } from '@/lib/errors';
+import { htmlToText } from '@/lib/html';
+import { formatWon } from '@/lib/money';
+import { useSelectedStore } from '@/lib/store-select';
+import { useLoad } from '@/lib/use-load';
+import { ShopApi } from '@/services/shop.service';
+
+/** C-07 item detail at the selected store. STO_017 = not sold at this store. Cart comes with C-08. */
+export default function ItemDetail() {
+  const t = useT();
+  const theme = useTheme();
+  const { width } = useWindowDimensions();
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const store = useSelectedStore();
+  const detail = useLoad(() => (store && id ? ShopApi.item(store.id, String(id)) : Promise.resolve(null)), [store?.id, id]);
+
+  if (!store)
+    return (
+      <Screen>
+        <StoreBar />
+      </Screen>
+    );
+  if (detail.loading) return <Loading />;
+  if (detail.error)
+    return detail.error.code === 'STO_017' ? (
+      <EmptyView title={t('shop.item.notHere')} testID="item-not-here" />
+    ) : (
+      <ErrorView message={errorText(detail.error, t)} onRetry={detail.reload} retryLabel={t('state.retry')} />
+    );
+
+  const d = detail.data;
+  const it = d?.item ?? {};
+  const images = d?.imageUrls ?? [];
+  const desc = htmlToText(d?.description);
+  return (
+    <Screen scroll padded={false} testID="item-detail">
+      <Stack.Screen options={{ title: it.name ?? '' }} />
+      {images.length > 0 && (
+        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
+          {images.map((u, i) => (
+            <Image key={`${i}-${u}`} source={{ uri: u }} style={{ width, height: width, backgroundColor: theme.colors.surfaceMuted }} contentFit="cover" />
+          ))}
+        </ScrollView>
+      )}
+      <Card style={{ margin: 16 }}>
+        <AppText variant="title">{it.name ?? '-'}</AppText>
+        {!!d?.shortDescription && <AppText muted>{d.shortDescription}</AppText>}
+        <AppText variant="subtitle" testID="item-price">
+          {formatWon(it.salePrice)}
+        </AppText>
+        {it.soldOut ? (
+          <AppText color={theme.colors.danger} testID="item-sold-out">
+            {t('shop.soldOut')}
+          </AppText>
+        ) : it.purchaseLimitQty ? (
+          <AppText variant="caption" muted>
+            {t('shop.limit', { n: it.purchaseLimitQty })}
+          </AppText>
+        ) : null}
+        <AppText variant="caption" muted>
+          {t('shop.cartSoon')}
+        </AppText>
+      </Card>
+      {!!desc && (
+        <Card style={{ marginHorizontal: 16, marginBottom: 16 }}>
+          <AppText variant="label">{t('shop.item.description')}</AppText>
+          <AppText selectable>{desc}</AppText>
+        </Card>
+      )}
+    </Screen>
+  );
+}

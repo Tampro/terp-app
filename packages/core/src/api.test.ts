@@ -117,6 +117,19 @@ describe('refresh on 401', () => {
   });
 });
 
+describe('custom refresh (shop: customer realm token endpoint)', () => {
+  it('uses config.refresh instead of /v1/auth/refresh-token and stores the new pair', async () => {
+    const storage = memoryTokenStorage({ accessToken: 'OLD', refreshToken: 'R1' });
+    const refresh = jest.fn(async () => ({ accessToken: 'NEW', refreshToken: 'R2' }));
+    const f = mockFetch((path, init) => (header(init, 'Authorization') === 'Bearer NEW' ? json(200, { data: 'ok' }) : json(401, {})));
+    const api = createApiClient({ baseUrl: BASE, storage, fetch: f.fn, refresh });
+    await expect(api.request('/v1/x')).resolves.toBe('ok');
+    expect(refresh).toHaveBeenCalledWith('R1');
+    expect(f.calls.some((c) => c.path.includes('refresh-token'))).toBe(false);
+    await expect(storage.get()).resolves.toMatchObject({ refreshToken: 'R2' });
+  });
+});
+
 describe('auth service', () => {
   it('stores tokens on login and clears them on logout even if the call fails', async () => {
     const storage = memoryTokenStorage();

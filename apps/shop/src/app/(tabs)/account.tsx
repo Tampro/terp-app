@@ -87,6 +87,7 @@ export default function Account() {
           {error}
         </AppText>
       )}
+      <Button testID="account-help" variant="secondary" title={t('help.title')} onPress={() => router.push('/help')} />
       <LanguageSwitch />
     </Screen>
   );

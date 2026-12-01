@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { Linking } from 'react-native';
 
 import Help from '@/app/help/index';
+import AuthCallback from '@/app/callback';
 import HelpPage from '@/app/help/[page]';
 import { ShopApi } from '@/services/shop.service';
 import { openDays, SupportApi, telUrl } from '@/services/support.service';
@@ -82,5 +83,18 @@ describe('Portal page', () => {
     jest.spyOn(SupportApi, 'page').mockRejectedValueOnce(new ApiError(404, 'SUP_026', 'Không tìm thấy trang.'));
     await render(<HelpPage />);
     expect(await screen.findByTestId('help-page-error')).toHaveTextContent(/Không tìm thấy trang\./);
+  });
+});
+
+describe('Login redirect route', () => {
+  it('goes back to where the login started (never "page not found")', async () => {
+    router.canGoBack = jest.fn(() => true);
+    router.back = jest.fn();
+    await render(<AuthCallback />);
+    expect(router.back).toHaveBeenCalled();
+    router.canGoBack = jest.fn(() => false);
+    router.replace = jest.fn();
+    await render(<AuthCallback />);
+    expect(router.replace).toHaveBeenCalledWith('/');
   });
 });

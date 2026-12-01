@@ -5,6 +5,14 @@ import { formatWon } from '@/lib/money';
 import { useLoad } from '@/lib/use-load';
 import { AftersaleApi } from '@/services/aftersale.service';
 
+/**
+ * A grade needs BOTH the spend and the number of orders (backend GradeRules.grade): name only what is still missing.
+ */
+export function nextKey(spendMissing: number, ordersMissing: number): 'gr.nextBoth' | 'gr.nextSpend' | 'gr.nextOrders' {
+  if (spendMissing > 0 && ordersMissing > 0) return 'gr.nextBoth';
+  return spendMissing > 0 ? 'gr.nextSpend' : 'gr.nextOrders';
+}
+
 /** C-14 my grade (FAMILY until computed) and what is missing for the next one. Hidden if it cannot be read. */
 export function GradeCard() {
   const t = useT();
@@ -19,7 +27,7 @@ export function GradeCard() {
       </AppText>
       {d.next ? (
         <AppText testID="grade-next">
-          {t('gr.next', {
+          {t(nextKey(Number(d.next.spendMissing ?? 0), d.next.ordersMissing ?? 0), {
             amount: formatWon(d.next.spendMissing),
             n: d.next.ordersMissing ?? 0,
             grade: d.next.grade ? t(`gr.${d.next.grade}` as TranslationKey) : '-',

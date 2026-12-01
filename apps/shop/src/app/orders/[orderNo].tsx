@@ -99,12 +99,14 @@ function OrderScreen() {
 
       <Card>
         {(o.lines ?? []).map((l, i) => (
-          <View key={`${l.itemId}-${i}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+          <View key={`${l.itemId}-${i}`}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
             <AppText style={{ flex: 1 }}>
               {l.name ?? '-'} × {l.quantity ?? 0}
               {l.cancelledQuantity ? ` (${t('ord.cancelledQty', { n: l.cancelledQuantity })})` : ''}
             </AppText>
             <AppText>{formatWon(l.lineTotal)}</AppText>
+          </View>
             {/* C-13: one review per delivered item (the backend refuses a second one or after 30 days) */}
             {o.deliveryStatus === 'DELIVERED' && !!l.itemId && (l.quantity ?? 0) > (l.cancelledQuantity ?? 0) && (
               <Button

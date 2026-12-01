@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, useWindowDimensions } from 'react-native';
 
+import { AddToCart } from '@/components/add-to-cart';
 import { StoreBar } from '@/components/store-bar';
 import { errorText } from '@/lib/errors';
 import { htmlToText } from '@/lib/html';
@@ -12,7 +13,7 @@ import { useSelectedStore } from '@/lib/store-select';
 import { useLoad } from '@/lib/use-load';
 import { ShopApi } from '@/services/shop.service';
 
-/** C-07 item detail at the selected store. STO_017 = not sold at this store. Cart comes with C-08. */
+/** C-07 item detail at the selected store (+ add to cart, C-08). STO_017 = not sold at this store. */
 export default function ItemDetail() {
   const t = useT();
   const theme = useTheme();
@@ -64,9 +65,7 @@ export default function ItemDetail() {
             {t('shop.limit', { n: it.purchaseLimitQty })}
           </AppText>
         ) : null}
-        <AppText variant="caption" muted>
-          {t('shop.cartSoon')}
-        </AppText>
+        <AddToCart storeId={store.id} item={it} />
       </Card>
       {!!desc && (
         <Card style={{ marginHorizontal: 16, marginBottom: 16 }}>

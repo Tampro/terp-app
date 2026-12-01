@@ -22,6 +22,10 @@ common.edit
 common.delete
 common.create
 common.done
+common.confirmPassword
+common.passwordsDiffer
+common.invalidEmail
+common.backToLogin
 
 # sign-in
 login.title

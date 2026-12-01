@@ -1,97 +1,115 @@
+import { ApiError } from '@terp/core';
+import { languageStore } from '@terp/i18n';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
-import { languageStore } from '@terp/i18n';
+import Home from '@/app/(tabs)/index';
+import { ClockCard } from '@/components/clock-card';
+import { LeaveCard } from '@/components/leave-card';
+import { session } from '@/lib/session';
+import { AttendanceApi, DashboardApi } from '@/services/staff.service';
 
-import Home from '@/app/index';
-
-// The screen talks to the backend only through '@/lib/api': mock that module.
-// The factory runs before this file's consts are initialized, so the mocks are created inside it.
-jest.mock('@/lib/api', () => {
-  const { ApiError } = jest.requireActual('@terp/core');
-  return {
-    api: { storage: { get: jest.fn(), set: jest.fn() } },
-    AuthApi: { login: jest.fn(), me: jest.fn(), logout: jest.fn() },
-    ApiError,
-  };
-});
-jest.mock('expo-router', () => {
-  const { Text } = jest.requireActual('react-native');
-  // expo-router's Link renders a Text: keep that, without a navigation container.
-  return { Link: ({ children, testID }: { children: React.ReactNode; testID?: string }) => <Text testID={testID}>{children}</Text> };
-});
-
-const mocked = jest.requireMock('@/lib/api');
-const mockStorage: { get: jest.Mock; set: jest.Mock } = mocked.api.storage;
-const mockAuth: { login: jest.Mock; me: jest.Mock; logout: jest.Mock } = mocked.AuthApi;
+jest.mock('expo-secure-store', () => ({ getItemAsync: jest.fn(), setItemAsync: jest.fn(), deleteItemAsync: jest.fn() }));
 
 beforeEach(() => {
-  jest.clearAllMocks();
-  languageStore.reset('vi'); // texts below are the Vietnamese ones; the default would follow the test machine's locale
+  jest.restoreAllMocks();
+  languageStore.reset('vi');
+  session.reset({ status: 'signedIn', me: { username: 'zz_user' } });
 });
 
-describe('Home / login', () => {
-  it('shows the login form when no token is stored; submit is disabled until both fields are filled', async () => {
-    mockStorage.get.mockResolvedValue(null);
-    await render(<Home />);
-    const submit = await screen.findByTestId('login-submit');
-    expect(submit).toBeDisabled();
-    await fireEvent.changeText(screen.getByTestId('login-username'), 'zz_user');
-    await fireEvent.changeText(screen.getByTestId('login-password'), 'pw');
-    expect(screen.getByTestId('login-submit')).toBeEnabled();
-    expect(mockAuth.me).not.toHaveBeenCalled();
-  });
-
-  it('logs in (trimmed username) and shows the user', async () => {
-    mockStorage.get.mockResolvedValue(null);
-    mockAuth.login.mockResolvedValue({});
-    mockAuth.me.mockResolvedValue({ fullName: 'ZZ Tester', roles: ['EMPLOYEE'], permissions: ['A', 'B'] });
-    await render(<Home />);
-    await fireEvent.changeText(await screen.findByTestId('login-username'), '  zz_user ');
-    await fireEvent.changeText(screen.getByTestId('login-password'), 'pw');
-    await fireEvent.press(screen.getByTestId('login-submit'));
-    expect(await screen.findByTestId('home-name')).toHaveTextContent('ZZ Tester');
-    expect(mockAuth.login).toHaveBeenCalledWith('zz_user', 'pw');
-    expect(screen.getByText('Số quyền: 2')).toBeOnTheScreen();
-  });
-
-  it('switches the language: labels change at once', async () => {
-    mockStorage.get.mockResolvedValue(null);
-    await render(<Home />);
-    expect(await screen.findByText('Tên đăng nhập')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId('lang-ko'));
-    expect(screen.getByText('아이디')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId('lang-en'));
-    expect(screen.getByText('Username')).toBeOnTheScreen();
-  });
-
-  it('shows the backend code and message when login fails', async () => {
-    const { ApiError } = jest.requireActual('@terp/core');
-    mockStorage.get.mockResolvedValue(null);
-    mockAuth.login.mockRejectedValue(new ApiError(400, 'AUTH_001', 'Tên đăng nhập hoặc mật khẩu không đúng.'));
-    await render(<Home />);
-    await fireEvent.changeText(await screen.findByTestId('login-username'), 'zz_user');
-    await fireEvent.changeText(screen.getByTestId('login-password'), 'bad');
-    await fireEvent.press(screen.getByTestId('login-submit'));
-    expect(await screen.findByTestId('login-error')).toHaveTextContent(
-      'AUTH_001: Tên đăng nhập hoặc mật khẩu không đúng.',
+describe('ClockCard', () => {
+  it('before clocking in: shift + "Clock in"; success shows the time and reloads', async () => {
+    const onChanged = jest.fn();
+    jest.spyOn(AttendanceApi, 'clockIn').mockResolvedValue({ clockIn: '08:02:11' });
+    await render(
+      <ClockCard
+        today={{ canClockIn: true, canClockOut: false, shift: { name: 'Hành chính', startTime: '08:00:00', endTime: '17:00:00' } }}
+        onChanged={onChanged}
+      />,
     );
+    expect(screen.getByTestId('clock-shift')).toHaveTextContent('Ca Hành chính: 08:00 – 17:00');
+    await fireEvent.press(screen.getByTestId('clock-in'));
+    expect(await screen.findByTestId('clock-done-msg')).toHaveTextContent('Đã chấm công vào lúc 08:02');
+    expect(onChanged).toHaveBeenCalled();
   });
 
-  it('restores the session from stored tokens, and logout returns to the form', async () => {
-    mockStorage.get.mockResolvedValue({ accessToken: 'A' });
-    mockAuth.me.mockResolvedValue({ username: 'zz_user' });
-    mockAuth.logout.mockResolvedValue(undefined);
-    await render(<Home />);
-    expect(await screen.findByTestId('home-name')).toHaveTextContent('zz_user');
-    await fireEvent.press(screen.getByTestId('home-logout'));
-    await waitFor(() => expect(screen.getByTestId('login-submit')).toBeOnTheScreen());
-    expect(mockAuth.logout).toHaveBeenCalledTimes(1);
+  it('after clocking in: shows the time, the late flag and "Clock out"', async () => {
+    await render(
+      <ClockCard
+        today={{ canClockIn: false, canClockOut: true, record: { clockIn: '08:20:00', late: true } }}
+        onChanged={jest.fn()}
+      />,
+    );
+    expect(screen.getByTestId('clock-in-at')).toHaveTextContent('Vào 08:20');
+    expect(screen.getByText('Đi muộn')).toBeOnTheScreen();
+    expect(screen.getByTestId('clock-out')).toBeOnTheScreen();
   });
 
-  it('falls back to the login form when stored tokens are no longer valid', async () => {
-    mockStorage.get.mockResolvedValue({ accessToken: 'A' });
-    mockAuth.me.mockRejectedValue(new Error('401'));
+  it('ATT_054 (IP restriction) shows the backend message and the Wi-Fi explanation', async () => {
+    jest.spyOn(AttendanceApi, 'clockIn').mockRejectedValue(new ApiError(403, 'ATT_054', 'Không được chấm công từ địa chỉ IP này.'));
+    await render(<ClockCard today={{ canClockIn: true }} onChanged={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId('clock-in'));
+    expect(await screen.findByTestId('clock-error')).toHaveTextContent('Không được chấm công từ địa chỉ IP này.');
+    expect(screen.getByText(/Wi-Fi văn phòng/)).toBeOnTheScreen();
+  });
+
+  it('both done: no button, "done for today"', async () => {
+    await render(<ClockCard today={{ canClockIn: false, canClockOut: false, record: { clockIn: '08:00:00', clockOut: '17:05:00' } }} onChanged={jest.fn()} />);
+    expect(screen.getByTestId('clock-finished')).toBeOnTheScreen();
+    expect(screen.queryByTestId('clock-in')).toBeNull();
+    expect(screen.queryByTestId('clock-out')).toBeNull();
+  });
+});
+
+describe('LeaveCard', () => {
+  it('balances (BigDecimal as number or string), pending count, recent requests with status', async () => {
+    await render(
+      <LeaveCard
+        leave={{
+          year: 2026,
+          balances: [{ leaveType: { id: '1', name: 'Phép năm' }, available: '7.50', total: 12 }],
+          pendingApplications: 1,
+          recentApplications: [
+            { id: '9', leaveType: { name: 'Phép năm' }, startDate: '2026-12-03', endDate: '2026-12-04', totalDays: 2, status: 'PENDING' },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByText('Nghỉ phép 2026')).toBeOnTheScreen();
+    expect(screen.getByTestId('leave-balance-1')).toHaveTextContent('Còn 7.5 / 12 ngày');
+    expect(screen.getByTestId('leave-pending')).toHaveTextContent('1 đơn đang chờ duyệt');
+    expect(screen.getByText('Chờ duyệt')).toBeOnTheScreen();
+  });
+});
+
+describe('Home', () => {
+  it('no employee profile (ATT_060) → one note instead of the clock and leave cards; dashboard still shown', async () => {
+    jest.spyOn(DashboardApi, 'my').mockResolvedValue({
+      parts: { myAnnouncements: { data: [{ id: 'a1', title: 'ZZ Họp toàn công ty', startDate: '2026-12-01' }] } },
+    });
+    jest.spyOn(AttendanceApi, 'today').mockRejectedValue(new ApiError(404, 'ATT_060', 'no profile'));
+    jest.spyOn(AttendanceApi, 'myLeave').mockRejectedValue(new ApiError(404, 'ATT_060', 'no profile'));
     await render(<Home />);
-    expect(await screen.findByTestId('login-submit')).toBeOnTheScreen();
+    expect(await screen.findByTestId('home-no-profile')).toBeOnTheScreen();
+    expect(screen.queryByTestId('clock-card')).toBeNull();
+    expect(screen.getByText('ZZ Họp toàn công ty')).toBeOnTheScreen();
+    expect(screen.getByTestId('home-name')).toHaveTextContent('Xin chào, zz_user');
+  });
+
+  it('a failing dashboard does not hide the clock card', async () => {
+    jest.spyOn(DashboardApi, 'my').mockRejectedValue(new ApiError(503, 'COMMON_002', 'down'));
+    jest.spyOn(AttendanceApi, 'today').mockResolvedValue({ canClockIn: true });
+    jest.spyOn(AttendanceApi, 'myLeave').mockResolvedValue({ year: 2026, balances: [] });
+    await render(<Home />);
+    expect(await screen.findByTestId('clock-in')).toBeOnTheScreen();
+    expect(screen.getByTestId('leave-card')).toBeOnTheScreen();
+    expect(screen.getByText('Không có thông báo nội bộ')).toBeOnTheScreen();
+  });
+
+  it('employee name from the dashboard profile part', async () => {
+    jest.spyOn(DashboardApi, 'my').mockResolvedValue({ parts: { myProfile: { data: { fullName: 'ZZ Nguyễn Văn A' } } } });
+    jest.spyOn(AttendanceApi, 'today').mockResolvedValue({});
+    jest.spyOn(AttendanceApi, 'myLeave').mockResolvedValue({});
+    await render(<Home />);
+    await waitFor(() => expect(screen.getByTestId('home-name')).toHaveTextContent('Xin chào, ZZ Nguyễn Văn A'));
   });
 });

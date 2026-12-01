@@ -4,6 +4,8 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.0.30",
+    "@react-native-community/netinfo": "12.0.1",
+    "@sentry/react-native": "~8.28.1",
     "@terp/core": "*",
     "@terp/i18n": "*",
     "@terp/ui": "*",

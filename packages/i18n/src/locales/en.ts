@@ -21,6 +21,9 @@ const en = {
   'state.retry': 'Try again',
   'state.offline': 'No connection. Check the network and try again.',
   'settings.language': 'Language',
+  'notFound.title': 'Page not found',
+  'notFound.message': 'This link does not lead to a screen of the app.',
+  'notFound.home': 'Go to home',
 } as const;
 
 export default en;

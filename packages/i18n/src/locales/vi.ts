@@ -22,6 +22,9 @@ const vi: Record<AppKey, string> = {
   'state.retry': 'Thử lại',
   'state.offline': 'Không có kết nối. Kiểm tra mạng rồi thử lại.',
   'settings.language': 'Ngôn ngữ',
+  'notFound.title': 'Không tìm thấy trang',
+  'notFound.message': 'Liên kết này không dẫn tới màn hình nào của ứng dụng.',
+  'notFound.home': 'Về trang chủ',
 };
 
 export default vi;

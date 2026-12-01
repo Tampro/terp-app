@@ -23,6 +23,9 @@ const ko: Record<AppKey, string> = {
   'state.retry': '다시 시도',
   'state.offline': '연결이 없습니다. 네트워크를 확인한 후 다시 시도해 주세요.',
   'settings.language': '언어',
+  'notFound.title': '페이지를 찾을 수 없습니다',
+  'notFound.message': '이 링크는 앱의 화면으로 연결되지 않습니다.',
+  'notFound.home': '홈으로',
 };
 
 export default ko;

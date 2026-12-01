@@ -4,8 +4,11 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider } fro
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
 
+import { OfflineBanner } from '@/components/offline-banner';
 import { languageStorage, SettingsApi } from '@/lib/api';
+import { withMonitoring } from '@/lib/monitoring';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -30,16 +33,19 @@ function Navigator() {
   return (
     <NavThemeProvider value={navTheme}>
       <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
-      <Stack>
-        <Stack.Screen name="index" options={{ title: tr('app.staff.title') }} />
-        <Stack.Screen name="scan" options={{ title: tr('scan.title') }} />
-        <Stack.Screen name="pay" options={{ title: tr('pay.title') }} />
-      </Stack>
+      <View style={{ flex: 1 }}>
+        <Stack>
+          <Stack.Screen name="index" options={{ title: tr('app.staff.title') }} />
+          <Stack.Screen name="scan" options={{ title: tr('scan.title') }} />
+          <Stack.Screen name="pay" options={{ title: tr('pay.title') }} />
+        </Stack>
+        <OfflineBanner />
+      </View>
     </NavThemeProvider>
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   // Platform brand (public settings). Failing to load it keeps the default look: never blocks the app.
   const [brand, setBrand] = useState<BrandInput | null>(null);
   useEffect(() => {
@@ -67,3 +73,5 @@ export default function RootLayout() {
     </UiThemeProvider>
   );
 }
+
+export default withMonitoring(RootLayout);

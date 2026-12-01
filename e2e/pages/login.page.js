@@ -24,8 +24,12 @@ export class LoginPage {
   get homeName() {
     return this.el('home-name');
   }
-  get logout() {
-    return this.el('home-logout');
+  /** Logout lives on the Me tab since M1. */
+  async logout() {
+    await this.el('tab-me').click();
+    const btn = this.el('me-logout');
+    await btn.waitForDisplayed({ timeout: 15000 });
+    await btn.click();
   }
 
   /** Waits for either the form or the logged-in home, and logs out if needed (clean start). */
@@ -35,7 +39,7 @@ export class LoginPage {
       timeoutMsg: 'login screen did not appear',
     });
     if (await this.homeName.isExisting()) {
-      await this.logout.click();
+      await this.logout();
       await this.submit.waitForDisplayed({ timeout: 15000 });
     }
   }

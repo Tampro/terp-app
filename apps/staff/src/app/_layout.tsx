@@ -1,5 +1,5 @@
 import { languageStore, useT } from '@terp/i18n';
-import { ThemeProvider as UiThemeProvider, useTheme, type BrandInput } from '@terp/ui';
+import { Loading, ThemeProvider as UiThemeProvider, useTheme, type BrandInput } from '@terp/ui';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -8,36 +8,55 @@ import { View } from 'react-native';
 
 import { OfflineBanner } from '@/components/offline-banner';
 import { languageStorage, SettingsApi } from '@/lib/api';
+import { company, useCompany } from '@/lib/company';
 import { withMonitoring } from '@/lib/monitoring';
+import { preferences, useThemeMode } from '@/lib/preferences';
+import { session, useSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
 
-/** Navigation chrome (headers, back button) follows the UI theme, so both modes match. */
+/**
+ * Routes: (auth) only while signed out, everything else only while signed in (Stack.Protected). A guard flip (login,
+ * logout, expired session) moves the user to the first screen of the allowed group by itself.
+ */
 function Navigator() {
-  const t = useTheme();
-  const tr = useT();
+  const theme = useTheme();
+  const t = useT();
+  const s = useSession();
   const navTheme = useMemo(() => {
-    const base = t.mode === 'dark' ? DarkTheme : DefaultTheme;
+    const base = theme.mode === 'dark' ? DarkTheme : DefaultTheme;
     return {
       ...base,
       colors: {
         ...base.colors,
-        primary: t.colors.primary,
-        background: t.colors.background,
-        card: t.colors.surface,
-        text: t.colors.text,
-        border: t.colors.border,
+        primary: theme.colors.primary,
+        background: theme.colors.background,
+        card: theme.colors.surface,
+        text: theme.colors.text,
+        border: theme.colors.border,
       },
     };
-  }, [t]);
+  }, [theme]);
+
+  if (s.status === 'restoring') return <Loading testID="session-restoring" />;
+  const signedIn = s.status === 'signedIn';
+
   return (
     <NavThemeProvider value={navTheme}>
-      <StatusBar style={t.mode === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
       <View style={{ flex: 1 }}>
         <Stack>
-          <Stack.Screen name="index" options={{ title: tr('app.staff.title') }} />
-          <Stack.Screen name="scan" options={{ title: tr('scan.title') }} />
-          <Stack.Screen name="pay" options={{ title: tr('pay.title') }} />
+          <Stack.Protected guard={signedIn}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="profile/edit" options={{ title: t('me.edit') }} />
+            <Stack.Screen name="profile/password" options={{ title: t('me.password') }} />
+            <Stack.Screen name="settings" options={{ title: t('me.settings') }} />
+            <Stack.Screen name="scan" options={{ title: t('scan.title') }} />
+            <Stack.Screen name="pay" options={{ title: t('pay.title') }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!signedIn}>
+            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+          </Stack.Protected>
         </Stack>
         <OfflineBanner />
       </View>
@@ -46,19 +65,20 @@ function Navigator() {
 }
 
 function RootLayout() {
-  // Platform brand (public settings). Failing to load it keeps the default look: never blocks the app.
-  const [brand, setBrand] = useState<BrandInput | null>(null);
+  const s = useSession();
+  const companySettings = useCompany();
+  const userMode = useThemeMode();
+  const [platformBrand, setPlatformBrand] = useState<BrandInput | null>(null);
+
   useEffect(() => {
     let cancelled = false;
-    // Splash waits only for the saved language (local, fast), so the first screen is in the right language.
-    // The brand is a network call: it applies when it arrives and never holds the splash.
-    languageStore
-      .init(languageStorage)
-      .catch(() => {})
+    // Splash waits only for local reads (language, theme pick) + the session check; the platform brand never holds it.
+    Promise.all([languageStore.init(languageStorage).catch(() => {}), preferences.init().catch(() => {})])
+      .then(() => session.restore())
       .finally(() => SplashScreen.hideAsync());
     SettingsApi.public()
-      .then((s) => {
-        if (!cancelled) setBrand(s?.brand ?? null);
+      .then((p) => {
+        if (!cancelled) setPlatformBrand(p?.brand ?? null);
       })
       .catch(() => {});
     return () => {
@@ -66,9 +86,15 @@ function RootLayout() {
     };
   }, []);
 
-  // TODO(assumption): the user's own light/dark pick (settings screen, M1) is passed as `mode` once it exists.
+  // company brand + time zone once signed in (cleared on sign-out by lib/company)
+  const superAdmin = s.status === 'signedIn' && s.me.superAdmin === true;
+  useEffect(() => {
+    if (s.status === 'signedIn' && !superAdmin) company.load();
+  }, [s.status, superAdmin]);
+
+  const brand = (s.status === 'signedIn' && companySettings?.brand) || platformBrand;
   return (
-    <UiThemeProvider brand={brand}>
+    <UiThemeProvider brand={brand} mode={userMode}>
       <Navigator />
     </UiThemeProvider>
   );

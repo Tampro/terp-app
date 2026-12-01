@@ -24,12 +24,19 @@ const secureStorage: TokenStorage =
         },
       };
 
+/** Set by lib/session.ts (it imports this file, so the link is made at run time, not by import). */
+let onSessionExpired: (() => void) | undefined;
+export function setSessionExpiredHandler(fn: () => void) {
+  onSessionExpired = fn;
+}
+
 export const api = createApiClient({
   baseUrl: API_URL,
   storage: secureStorage,
   // the backend localizes `message` by Accept-Language: follow the language picked in the app
   language: () => languageStore.get(),
   timezone: () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+  onSessionExpired: () => onSessionExpired?.(),
 });
 
 export const AuthApi = createAuthService(api);

@@ -43,7 +43,7 @@ test('valid account logs in, survives an app restart, then logs out', async (t) 
     await driver.execute('mobile: terminateApp', { appId: 'host.exp.exponent' });
     await openExpoUrl(driver);
     await page.homeName.waitForDisplayed({ timeout: 60000 });
-    await page.logout.click();
+    await page.logout();
     await page.submit.waitForDisplayed({ timeout: 15000 });
   } catch (e) {
     await snap(driver, t.name);

@@ -7,6 +7,7 @@ import { Pressable, View } from 'react-native';
 import { CartTotals } from '@/components/cart-totals';
 import { MemberGate } from '@/components/member-gate';
 import { Segmented } from '@/components/segmented';
+import { askAgeVerification, isAgeBlocked } from '@/lib/age-verify';
 import { errorText } from '@/lib/errors';
 import { formatWon } from '@/lib/money';
 import { useSelectedStore } from '@/lib/store-select';
@@ -81,6 +82,7 @@ function CheckoutScreen() {
       });
       if (order?.orderNo) router.replace({ pathname: '/orders/[orderNo]', params: { orderNo: order.orderNo } });
     } catch (e) {
+      if (isAgeBlocked(e)) return askAgeVerification(t, errorText(e, t), place);
       // ORD_014: an order of this store already waits for payment: its orderNo is in the message
       if ((e as { code?: string })?.code === 'ORD_014') {
         const m = /\b[A-Z]{2}-\d{8}-\d{6}\b/.exec((e as Error).message ?? '');

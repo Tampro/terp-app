@@ -374,6 +374,11 @@ const ko: Record<AppKey, string> = {
   'mil.t.CLAWBACK': '회수 (반품)',
   'acc.leave': '회원 탈퇴',
   'acc.leaveConfirm': '홈플러스 익스프레스를 탈퇴할까요? 로그인 계정은 유지되며 5일 후 재가입할 수 있습니다.',
+  // 19+ texts: needs translation review
+  'age.badge': '19+',
+  'age.title': '성인 인증',
+  'age.required': '19세 이상 구매 가능한 상품입니다. 성인 인증 후 구매해 주세요.',
+  'age.verify': '성인 인증하기',
   // C-19 texts: needs translation review
   'help.title': '고객센터',
   'help.noPortal': '고객센터가 아직 준비되지 않았습니다. 1:1 문의를 이용해 주세요.',

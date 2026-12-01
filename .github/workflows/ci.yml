@@ -1,0 +1,98 @@
+name: CI
+
+# PR + main: quality gates and an Android bundle. EAS jobs run only when the EXPO_TOKEN secret exists:
+# - PR with the label "build:preview" → EAS preview build (Android, internal APK)
+# - push to main → EAS Update on the "preview" channel
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Typecheck, lint, test, bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test -- --ci
+      - name: Android bundle (Metro resolves every workspace import)
+        working-directory: apps/staff
+        run: npx expo export --platform android --output-dir ${{ runner.temp }}/bundle
+
+  eas-preview-build:
+    name: EAS preview build (Android)
+    needs: checks
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'build:preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Skip without EXPO_TOKEN
+        if: env.EXPO_TOKEN == ''
+        run: echo "::notice::EXPO_TOKEN secret not set — EAS build skipped"
+      - uses: actions/checkout@v4
+        if: env.EXPO_TOKEN != ''
+      - uses: actions/setup-node@v4
+        if: env.EXPO_TOKEN != ''
+        with:
+          node-version: 22
+          cache: npm
+      - if: env.EXPO_TOKEN != ''
+        run: npm ci
+      - uses: expo/expo-github-action@v8
+        if: env.EXPO_TOKEN != ''
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Start the build (no wait; the link is in the log)
+        if: env.EXPO_TOKEN != ''
+        working-directory: apps/staff
+        run: eas build --profile preview --platform android --non-interactive --no-wait
+
+  eas-update-preview:
+    name: EAS Update (preview channel)
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Skip without EXPO_TOKEN
+        if: env.EXPO_TOKEN == ''
+        run: echo "::notice::EXPO_TOKEN secret not set — EAS Update skipped"
+      - uses: actions/checkout@v4
+        if: env.EXPO_TOKEN != ''
+      - uses: actions/setup-node@v4
+        if: env.EXPO_TOKEN != ''
+        with:
+          node-version: 22
+          cache: npm
+      - if: env.EXPO_TOKEN != ''
+        run: npm ci
+      - uses: expo/expo-github-action@v8
+        if: env.EXPO_TOKEN != ''
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Publish the update
+        if: env.EXPO_TOKEN != ''
+        working-directory: apps/staff
+        run: eas update --channel preview --message "${{ github.event.head_commit.message }}" --non-interactive

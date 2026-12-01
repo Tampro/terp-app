@@ -9,6 +9,7 @@ import { View } from 'react-native';
 import { OfflineBanner } from '@/components/offline-banner';
 import { languageStorage } from '@/lib/api';
 import { customer, useCustomer } from '@/lib/customer';
+import { recent } from '@/lib/recent';
 import { storeSelect } from '@/lib/store-select';
 
 SplashScreen.preventAutoHideAsync();
@@ -56,7 +57,7 @@ function Navigator() {
 
 export default function RootLayout() {
   useEffect(() => {
-    Promise.all([languageStore.init(languageStorage).catch(() => {}), storeSelect.init()])
+    Promise.all([languageStore.init(languageStorage).catch(() => {}), storeSelect.init(), recent.init()])
       .then(() => customer.restore())
       .finally(() => SplashScreen.hideAsync());
   }, []);

@@ -344,6 +344,7 @@ const en = {
   'mil.t.CLAWBACK': 'Taken back (item return)',
   'acc.leave': 'Leave the shop',
   'acc.leaveConfirm': 'Leave Homeplus Express? Your login account stays; you can join again after 5 days.',
+  'shop.seeAll': 'See all',
   'shop.share': 'Share',
   'shop.recent': 'Recently viewed',
   'shop.recentClear': 'Clear',

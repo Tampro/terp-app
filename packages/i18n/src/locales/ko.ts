@@ -346,6 +346,7 @@ const ko: Record<AppKey, string> = {
   'mil.t.CLAWBACK': '회수 (반품)',
   'acc.leave': '회원 탈퇴',
   'acc.leaveConfirm': '홈플러스 익스프레스를 탈퇴할까요? 로그인 계정은 유지되며 5일 후 재가입할 수 있습니다.',
+  'shop.seeAll': '전체 보기',
   // C-22 texts: needs translation review
   'shop.share': '공유하기',
   'shop.recent': '최근 본 상품',

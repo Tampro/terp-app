@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useCustomer } from '@/lib/customer';
+import { askAgeVerification, isAgeBlocked } from '@/lib/age-verify';
 import { errorText } from '@/lib/errors';
 import { useLoad } from '@/lib/use-load';
 import { CartApi, maxQty } from '@/services/order.service';
@@ -32,7 +33,9 @@ export function AddToCart({ storeId, item }: { storeId: string; item: ItemRow })
       await CartApi.setQty(storeId, item.itemId ?? '', qty);
       setMsg({ ok: true, text: t('cart.added') });
     } catch (e) {
-      setMsg({ ok: false, text: errorText(e, t) });
+      // 19+ item, customer not verified yet: offer the verification, then add again
+      if (isAgeBlocked(e)) askAgeVerification(t, errorText(e, t), add);
+      else setMsg({ ok: false, text: errorText(e, t) });
     }
   }
 

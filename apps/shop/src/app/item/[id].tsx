@@ -66,6 +66,11 @@ export default function ItemDetail() {
         <AppText variant="subtitle" testID="item-price">
           {formatWon(it.salePrice)}
         </AppText>
+        {it.is19Plus && (
+          <AppText color={theme.colors.danger} testID="item-19">
+            {t('age.badge')} · {t('age.required')}
+          </AppText>
+        )}
         {it.soldOut ? (
           <AppText color={theme.colors.danger} testID="item-sold-out">
             {t('shop.soldOut')}

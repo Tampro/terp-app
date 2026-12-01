@@ -28,6 +28,11 @@ export function ItemCard({ item, width }: { item: ItemRow; width?: number }) {
       <AppText variant="label" testID={`item-${item.itemId}-price`}>
         {formatWon(item.salePrice)}
       </AppText>
+      {item.is19Plus && (
+        <AppText variant="caption" color={theme.colors.danger} testID={`item-${item.itemId}-19`}>
+          {t('age.badge')}
+        </AppText>
+      )}
       {item.soldOut ? (
         <AppText variant="caption" color={theme.colors.danger}>
           {t('shop.soldOut')}

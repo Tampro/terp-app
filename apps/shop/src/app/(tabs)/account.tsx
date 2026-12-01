@@ -3,10 +3,13 @@ import { AppText, Button, Card, Screen, useTheme } from '@terp/ui';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { Alert } from 'react-native';
 
+import { GradeCard } from '@/components/grade-card';
 import { LanguageSwitch } from '@/components/language-switch';
 import { customer, useCustomer } from '@/lib/customer';
 import { errorText } from '@/lib/errors';
+import { AftersaleApi } from '@/services/aftersale.service';
 
 /** My page: guest → login (PKCE); logged in but not a member → join; member → info + logout. */
 export default function Account() {
@@ -17,6 +20,24 @@ export default function Account() {
   const [error, setError] = useState('');
   // Expo Go cannot receive homeplus-express://callback (the only redirect the realm allows)
   const inExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
+  /** C-20 leave the shop after a confirmation; the login account stays, so the session ends as "needs join". */
+  function leave() {
+    return new Promise<void>((resolve) =>
+      Alert.alert(t('acc.leave'), t('acc.leaveConfirm'), [
+        { text: t('common.cancel'), style: 'cancel', onPress: () => resolve() },
+        {
+          text: t('common.confirm'),
+          style: 'destructive',
+          onPress: () =>
+            void AftersaleApi.leave()
+              .then(() => customer.restore())
+              .catch((e) => setError(errorText(e, t)))
+              .finally(resolve),
+        },
+      ]),
+    );
+  }
 
   async function login() {
     setError('');
@@ -30,6 +51,7 @@ export default function Account() {
 
   return (
     <Screen scroll testID="account-screen">
+      {c.status === 'member' && <GradeCard />}
       {c.status === 'member' ? (
         <Card testID="account-member">
           <AppText variant="subtitle">{t('shop.title')}</AppText>
@@ -37,7 +59,9 @@ export default function Account() {
             <AppText muted>{t('shop.account.member', { date: new Date(c.member.joinedAt).toLocaleDateString(lang) })}</AppText>
           )}
           <Button testID="account-orders" title={t('ord.title')} onPress={() => router.push('/orders')} />
+          <Button testID="account-mileage" variant="secondary" title={t('mil.title')} onPress={() => router.push('/mileage')} />
           <Button testID="account-logout" variant="secondary" title={t('shop.account.logout')} onPress={() => customer.logout()} />
+          <Button testID="account-leave" variant="ghost" title={t('acc.leave')} onPress={leave} />
         </Card>
       ) : c.status === 'needsJoin' ? (
         <Card testID="account-needs-join">

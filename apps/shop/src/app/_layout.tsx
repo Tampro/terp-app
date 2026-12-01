@@ -38,6 +38,8 @@ function Navigator() {
           <Stack.Screen name="checkout" options={{ title: t('co.title') }} />
           <Stack.Screen name="orders/index" options={{ title: t('ord.title') }} />
           <Stack.Screen name="orders/[orderNo]" options={{ title: '' }} />
+          <Stack.Screen name="orders/aftersale" options={{ title: '' }} />
+          <Stack.Screen name="mileage" options={{ title: t('mil.title') }} />
           <Stack.Screen name="join" options={{ title: t('shop.join.title'), presentation: 'modal' }} />
         </Stack>
         <OfflineBanner />

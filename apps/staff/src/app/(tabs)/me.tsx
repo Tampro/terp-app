@@ -10,6 +10,7 @@ export default function Me() {
   const s = useSession();
   const me = s.status === 'signedIn' ? s.me : null;
   const canApprove = useCan('LEAVE_MANAGE', 'EVENT_APPROVE');
+  const canTickets = useCan('SUPPORT_TICKET_VIEW_OWN', 'SUPPORT_TICKET_VIEW');
   return (
     <Screen scroll testID="me-screen">
       <Card>
@@ -22,6 +23,9 @@ export default function Me() {
       <Button testID="me-records" variant="secondary" title={t('me.records')} onPress={() => router.push('/records')} />
       <Button testID="me-calendar" variant="secondary" title={t('me.calendar')} onPress={() => router.push('/calendar')} />
       <Button testID="me-interviews" variant="secondary" title={t('me.interviews')} onPress={() => router.push('/interviews')} />
+      {canTickets && (
+        <Button testID="me-tickets" variant="secondary" title={t('tk.title')} onPress={() => router.push('/tickets')} />
+      )}
       {canApprove && (
         <Button testID="me-approvals" variant="secondary" title={t('me.approvals')} onPress={() => router.push('/approvals')} />
       )}

@@ -4,6 +4,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 
+import { AftersaleSection } from '@/components/aftersale-list';
 import { CartTotals } from '@/components/cart-totals';
 import { MemberGate } from '@/components/member-gate';
 import { errorText } from '@/lib/errors';
@@ -143,6 +144,8 @@ function OrderScreen() {
           )}
         </>
       )}
+      {/* C-12a: returns / exchanges only once the order is delivered (backend RET_001) */}
+      {o.deliveryStatus === 'DELIVERED' && <AftersaleSection orderNo={orderNo} />}
       {canCancel(o.status) ? (
         <Button testID="order-cancel" variant="danger" title={t('ord.cancel')} onPress={cancel} />
       ) : o.status === 'PAID' ? (

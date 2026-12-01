@@ -1,7 +1,8 @@
 import { useT } from '@terp/i18n';
-import { AppText, Card, EmptyView, ErrorView, Loading, Screen, useTheme } from '@terp/ui';
+import { AppText, Button, Card, EmptyView, ErrorView, Loading, Screen, useTheme } from '@terp/ui';
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { ScrollView, useWindowDimensions } from 'react-native';
 
 import { AddToCart } from '@/components/add-to-cart';
@@ -10,6 +11,8 @@ import { StoreBar } from '@/components/store-bar';
 import { errorText } from '@/lib/errors';
 import { htmlToText } from '@/lib/html';
 import { formatWon } from '@/lib/money';
+import { recent } from '@/lib/recent';
+import { shareItem } from '@/lib/share';
 import { useSelectedStore } from '@/lib/store-select';
 import { useLoad } from '@/lib/use-load';
 import { ShopApi } from '@/services/shop.service';
@@ -22,6 +25,12 @@ export default function ItemDetail() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const store = useSelectedStore();
   const detail = useLoad(() => (store && id ? ShopApi.item(store.id, String(id)) : Promise.resolve(null)), [store?.id, id]);
+  const seenId = detail.data?.item?.itemId;
+  const seenName = detail.data?.item?.name;
+  // C-22: remember what was opened (device only)
+  useEffect(() => {
+    if (seenId && seenName) recent.add({ id: String(seenId), name: seenName });
+  }, [seenId, seenName]);
 
   if (!store)
     return (
@@ -67,6 +76,7 @@ export default function ItemDetail() {
           </AppText>
         ) : null}
         <AddToCart storeId={store.id} item={it} />
+        <Button testID="item-share" variant="ghost" title={t('shop.share')} onPress={() => shareItem(it, store.name)} />
       </Card>
       {!!desc && (
         <Card style={{ marginHorizontal: 16, marginBottom: 16 }}>

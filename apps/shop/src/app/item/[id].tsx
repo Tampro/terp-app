@@ -5,6 +5,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, useWindowDimensions } from 'react-native';
 
 import { AddToCart } from '@/components/add-to-cart';
+import { ItemFeedback } from '@/components/item-feedback';
 import { StoreBar } from '@/components/store-bar';
 import { errorText } from '@/lib/errors';
 import { htmlToText } from '@/lib/html';
@@ -73,6 +74,7 @@ export default function ItemDetail() {
           <AppText selectable>{desc}</AppText>
         </Card>
       )}
+      {!!it.itemId && <ItemFeedback storeId={store.id} itemId={String(it.itemId)} itemName={it.name} />}
     </Screen>
   );
 }

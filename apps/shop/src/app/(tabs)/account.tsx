@@ -59,6 +59,8 @@ export default function Account() {
             <AppText muted>{t('shop.account.member', { date: new Date(c.member.joinedAt).toLocaleDateString(lang) })}</AppText>
           )}
           <Button testID="account-orders" title={t('ord.title')} onPress={() => router.push('/orders')} />
+          <Button testID="account-reviews" variant="secondary" title={t('rv.mine')} onPress={() => router.push('/reviews')} />
+          <Button testID="account-inquiries" variant="secondary" title={t('iq.mine')} onPress={() => router.push('/inquiries')} />
           <Button testID="account-mileage" variant="secondary" title={t('mil.title')} onPress={() => router.push('/mileage')} />
           <Button testID="account-logout" variant="secondary" title={t('shop.account.logout')} onPress={() => customer.logout()} />
           <Button testID="account-leave" variant="ghost" title={t('acc.leave')} onPress={leave} />

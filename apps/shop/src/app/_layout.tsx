@@ -40,6 +40,12 @@ function Navigator() {
           <Stack.Screen name="orders/[orderNo]" options={{ title: '' }} />
           <Stack.Screen name="orders/aftersale" options={{ title: '' }} />
           <Stack.Screen name="mileage" options={{ title: t('mil.title') }} />
+          <Stack.Screen name="reviews/index" options={{ title: t('rv.mine') }} />
+          <Stack.Screen name="reviews/item" options={{ title: '' }} />
+          <Stack.Screen name="reviews/write" options={{ title: '' }} />
+          <Stack.Screen name="inquiries/index" options={{ title: t('iq.mine') }} />
+          <Stack.Screen name="inquiries/ask" options={{ title: '' }} />
+          <Stack.Screen name="inquiries/[id]" options={{ title: '' }} />
           <Stack.Screen name="join" options={{ title: t('shop.join.title'), presentation: 'modal' }} />
         </Stack>
         <OfflineBanner />

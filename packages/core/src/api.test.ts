@@ -44,6 +44,19 @@ describe('request', () => {
     expect(header(init, 'X-Client-Timezone')).toBe('Asia/Seoul');
   });
 
+  it('sends FormData as is (multipart: no JSON content type) and JSON otherwise', async () => {
+    const f = mockFetch(() => json(200, { result: true, data: null }));
+    const api = createApiClient({ baseUrl: BASE, storage: memoryTokenStorage({ accessToken: 'A1' }), fetch: f.fn });
+    const form = new FormData();
+    form.append('file', 'x');
+    await api.request('/v1/upload', { method: 'POST', body: form });
+    expect(f.calls[0].init.body).toBe(form);
+    expect(header(f.calls[0].init, 'Content-Type')).toBeUndefined();
+    await api.request('/v1/json', { method: 'POST', body: { a: 1 } });
+    expect(f.calls[1].init.body).toBe('{"a":1}');
+    expect(header(f.calls[1].init, 'Content-Type')).toBe('application/json');
+  });
+
   it('throws ApiError with the backend code, message and field errors', async () => {
     const f = mockFetch(() =>
       json(400, { result: false, code: 'COMMON_001', message: 'Sai dữ liệu', errors: [{ field: 'name', message: 'x' }] }),

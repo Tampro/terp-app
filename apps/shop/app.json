@@ -41,6 +41,14 @@
         {
           "locationWhenInUsePermission": "Homeplus Express uses your location once to find the store that delivers to you."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Homeplus Express opens your photos only when you attach a picture to a question.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

@@ -21,7 +21,7 @@ type Params = { storeId?: string; itemId?: string; itemName?: string; orderNo?: 
 /**
  * C-13 ask a question. With storeId + itemId (from an item page) = PRODUCT question (public with a masked name, body
  * ≤ 1000, "secret" hides the text). Otherwise a private 1:1 question: category + title, optionally about an order
- * (orderNo param from an order detail). Photos for 1:1 questions are not offered yet (needs an image picker package).
+ * (orderNo param from an order detail). Photos are added on the question's detail right after it is sent.
  */
 export default function Ask() {
   return (
@@ -49,8 +49,10 @@ function AskScreen() {
       ? { kind: 'PRODUCT', storeId: String(p.storeId), itemId: String(p.itemId), body: body.trim(), secret }
       : { kind: 'ONE_TO_ONE', category: category as InquiryCategory, title: title.trim(), body: body.trim(), orderNo: p.orderNo || undefined };
     try {
-      await InquiryApi.ask(form);
-      router.back();
+      const created = await InquiryApi.ask(form);
+      // a 1:1 question opens its detail, where photos can be attached (product questions take none here)
+      if (!product && created?.id) router.replace({ pathname: '/inquiries/[id]', params: { id: created.id } });
+      else router.back();
     } catch (e) {
       setError(errorText(e, t));
     }

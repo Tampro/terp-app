@@ -110,9 +110,42 @@ export const InquiryApi = {
   mine: (page: number) => api.request<IPage<Inquiry>>(withQuery(shop('/inquiries'), { page, size: 20 })),
   get: (id: string) => api.request<Inquiry>(shop(`/inquiries/${enc(id)}`)),
   remove: (id: string) => api.request<null>(shop(`/inquiries/${enc(id)}`), { method: 'DELETE' }),
+  /** One image per call, while OPEN; INQ_007 more than 5, INQ_008 not an image, INQ_009 over 10 MB, INQ_010 storage down. */
+  attach: (id: string, photo: PhotoFile) => {
+    const form = new FormData();
+    // React Native's FormData takes a {uri, name, type} file part
+    form.append('file', photo as unknown as Blob);
+    return api.request<Inquiry>(shop(`/inquiries/${enc(id)}/photos`), { method: 'POST', body: form });
+  },
+  detach: (id: string, photoId: string) =>
+    api.request<Inquiry>(shop(`/inquiries/${enc(id)}/photos/${enc(photoId)}`), { method: 'DELETE' }),
   questions: (itemId: string, page: number, size = 20) =>
     api.request<IPage<Question>>(withQuery(shop(`/items/${enc(itemId)}/questions`), { page, size })),
 };
+
+export const MAX_PHOTOS = 5;
+export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+const PHOTO_TYPES: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
+
+/** A picked image as React Native's multipart file part. */
+export interface PhotoFile {
+  uri: string;
+  name: string;
+  type: string;
+}
+
+/**
+ * Picked asset → file part, or the reason it is refused before upload ('iq.photoType' / 'iq.photoSize'). fileName and
+ * mimeType may be null (expo-image-picker): fall back to the uri's extension, then JPEG.
+ */
+export function photoFile(a: { uri: string; fileName?: string | null; mimeType?: string | null; fileSize?: number }): PhotoFile | 'iq.photoType' | 'iq.photoSize' {
+  const ext = (a.fileName ?? a.uri).split('?')[0].split('.').pop()?.toLowerCase() ?? '';
+  const type = a.mimeType ?? PHOTO_TYPES[ext] ?? 'image/jpeg';
+  if (!Object.values(PHOTO_TYPES).includes(type)) return 'iq.photoType';
+  if ((a.fileSize ?? 0) > MAX_PHOTO_BYTES) return 'iq.photoSize';
+  const name = a.fileName || `photo.${Object.keys(PHOTO_TYPES).find((k) => PHOTO_TYPES[k] === type) ?? 'jpg'}`;
+  return { uri: a.uri, name, type };
+}
 
 /** Client checks mirroring the backend form limits; returns an i18n key or null. */
 export function reviewProblem(rating: number, content: string): 'rv.pickRating' | 'rv.tooShort' | null {

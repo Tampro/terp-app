@@ -132,7 +132,9 @@ export function createApiClient(config: ApiClientConfig) {
     if (lang) headers['Accept-Language'] = lang;
     const tz = config.timezone?.();
     if (tz) headers['X-Client-Timezone'] = tz;
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    // multipart upload: fetch sets Content-Type with the boundary itself
+    const multipart = typeof FormData !== 'undefined' && body instanceof FormData;
+    if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json';
     const token = auth ? (await config.storage.get())?.accessToken : undefined;
     if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -141,7 +143,7 @@ export function createApiClient(config: ApiClientConfig) {
       res = await doFetch(config.baseUrl + path, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : multipart ? (body as FormData) : JSON.stringify(body),
       });
     } catch (e) {
       // Network down / host unreachable: status 0 so screens can show the offline message.

@@ -1,12 +1,12 @@
 import { useT } from '@terp/i18n';
 import { AppText, Button, Card, Screen, useTheme } from '@terp/ui';
-import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useCustomer } from '@/lib/customer';
 import { errorText } from '@/lib/errors';
+import { currentPosition } from '@/lib/location';
 import { storeSelect } from '@/lib/store-select';
 import { useLoad } from '@/lib/use-load';
 import { MemberApi, ShopApi } from '@/services/shop.service';
@@ -25,19 +25,11 @@ export default function ChooseStore() {
 
   async function useLocation() {
     setError('');
-    const perm = await Location.requestForegroundPermissionsAsync();
-    if (perm.status !== 'granted') return setError(t('shop.store.denied'));
-    // GPS (High) works without Google's network location (Balanced asked to turn on "Location Accuracy" and failed
-    // when refused, seen 2026-12-01 on the emulator); fall back to the last known fix.
-    let pos: Location.LocationObject | null = null;
+    const p = await currentPosition();
+    if (p === 'denied') return setError(t('shop.store.denied'));
+    if (!p) return setError(t('shop.store.locationFailed'));
     try {
-      pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-    } catch {
-      pos = await Location.getLastKnownPositionAsync().catch(() => null);
-    }
-    if (!pos) return setError(t('shop.store.locationFailed'));
-    try {
-      const r = await ShopApi.resolve(pos.coords.latitude, pos.coords.longitude);
+      const r = await ShopApi.resolve(p.lat, p.lon);
       if (!r?.store?.id) return setError(t('shop.store.noServing'));
       await storeSelect.set({ id: r.store.id, name: r.store.name, orderableNow: r.orderableNow, opensAt: r.opensAt, source: 'location' });
       router.back();

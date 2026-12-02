@@ -1,7 +1,7 @@
 import { useT, type TranslationKey } from '@terp/i18n';
 import { AppText, Button, Card, ErrorView, Loading, Screen, TextField, useTheme } from '@terp/ui';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { CartTotals } from '@/components/cart-totals';
@@ -41,6 +41,13 @@ function CheckoutScreen() {
   const [pendingOrderNo, setPendingOrderNo] = useState<string>();
 
   const addresses = useLoad(() => MemberApi.addresses());
+  const reloadAddresses = addresses.reload;
+  // an address added from here (no address yet) shows when coming back
+  useFocusEffect(
+    useCallback(() => {
+      void reloadAddresses();
+    }, [reloadAddresses]),
+  );
   const mileage = useLoad(() => OrderApi.mileage().catch(() => ({ balance: 0 })));
   const balance = mileage.data?.balance ?? 0;
   const points = normalizePoints(pointsText, balance);
@@ -91,6 +98,7 @@ function CheckoutScreen() {
       {list.length === 0 ? (
         <Card testID="co-no-address">
           <AppText muted>{t('co.noAddress')}</AppText>
+          <Button testID="co-add-address" variant="secondary" title={t('addr.add')} onPress={() => router.push('/addresses/form')} />
         </Card>
       ) : (
         list.map((a) => (

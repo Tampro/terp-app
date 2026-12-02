@@ -42,6 +42,8 @@ function Navigator() {
           <Stack.Screen name="orders/[orderNo]" options={{ title: '' }} />
           <Stack.Screen name="orders/aftersale" options={{ title: '' }} />
           <Stack.Screen name="mileage" options={{ title: t('mil.title') }} />
+          <Stack.Screen name="addresses/index" options={{ title: t('addr.title') }} />
+          <Stack.Screen name="addresses/form" options={{ title: '' }} />
           <Stack.Screen name="help/index" options={{ title: t('help.title') }} />
           <Stack.Screen name="help/[page]" options={{ title: '' }} />
           <Stack.Screen name="callback" options={{ headerShown: false }} />

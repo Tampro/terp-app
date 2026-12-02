@@ -419,6 +419,13 @@ const ko: Record<AppKey, string> = {
   'iq.waiting': '답변 대기 중입니다. 답변 전까지 삭제할 수 있습니다.',
   'iq.deleteConfirm': '이 문의를 삭제할까요?',
   'iq.photoUnavailable': '사진을 볼 수 없음',
+  // photo texts: needs translation review
+  'iq.photoAdd': '사진 추가 ({n}장 남음)',
+  'iq.photoUploading': '업로드 중…',
+  'iq.photoRemove': '삭제',
+  'iq.photoFull': '최대 {n}장까지 첨부할 수 있습니다.',
+  'iq.photoType': 'JPG, PNG, WEBP, GIF 이미지만 가능합니다.',
+  'iq.photoSize': '사진은 10MB 이하만 가능합니다.',
   'iq.st.OPEN': '답변 대기',
   'iq.st.ANSWERED': '답변 완료',
   'iq.kind.ONE_TO_ONE': '1:1 문의',

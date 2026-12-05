@@ -302,5 +302,18 @@
   "iq_cat_delivery": "배송",
   "iq_cat_claim": "반품/교환",
   "iq_cat_product": "상품",
-  "iq_cat_other": "기타"
+  "iq_cat_other": "기타",
+  "iq_photos_hint": "사진 첨부 (최대 @max장)",
+  "iq_photo_add": "사진 추가",
+  "iq_photo_camera": "카메라로 촬영",
+  "iq_photo_gallery": "앨범에서 선택",
+  "iq_photo_remove": "사진 삭제",
+  "iq_photo_delete_confirm": "이 사진을 삭제할까요?",
+  "iq_photo_max": "사진은 최대 @max장까지 첨부할 수 있어요.",
+  "iq_photo_too_big": "사진은 @mbMB 이하만 첨부할 수 있어요.",
+  "iq_photo_invalid": "JPG, PNG, WEBP, GIF 이미지만 첨부할 수 있어요.",
+  "iq_photo_pick_failed": "사진을 가져오지 못했어요. 권한을 확인해 주세요.",
+  "iq_edit": "문의 수정",
+  "iq_save": "저장",
+  "help_copied": "복사했어요: @value"
 }

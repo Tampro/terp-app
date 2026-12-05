@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:homeplus_express/common/models/api_result.dart';
 import 'package:homeplus_express/common/models/page_model.dart';
@@ -49,6 +51,27 @@ const _secret = {
 
 class _Repo implements InquiryRepositoryInterface {
   AskInquiryBody? asked;
+  EditInquiryBody? edited;
+  PhotoUpload? uploaded;
+  String? deletedPhoto;
+
+  @override
+  Future<ApiResult<InquiryModel>> edit(String id, EditInquiryBody body) async {
+    edited = body;
+    return const ApiResult(statusCode: 200, data: InquiryModel());
+  }
+
+  @override
+  Future<ApiResult<InquiryModel>> addPhoto(String id, PhotoUpload photo) async {
+    uploaded = photo;
+    return const ApiResult(statusCode: 200, data: InquiryModel());
+  }
+
+  @override
+  Future<ApiResult<InquiryModel>> deletePhoto(String id, String photoId) async {
+    deletedPhoto = photoId;
+    return const ApiResult(statusCode: 200, data: InquiryModel());
+  }
 
   @override
   Future<ApiResult<InquiryModel>> ask(AskInquiryBody body) async {
@@ -192,5 +215,80 @@ void main() {
     final r = await service.getItemQuestions('11', 0);
     expect(r.data?.size, 20);
     expect(r.data?.content.single.isMasked, isTrue);
+  });
+
+  test('photo size and edit body parse', () {
+    final q = InquiryModel.fromJson(_inquiry);
+    expect(q.photos.single.size, 1024);
+    final e = EditInquiryBody.of(q);
+    expect(e.kind, InquiryKind.oneToOne);
+    expect(e.category, InquiryCategory.delivery);
+    expect(e.toJson(), {
+      'category': 'DELIVERY',
+      'title': '계란이 깨져서 왔어요',
+      'body': '두 개가 깨졌습니다.',
+      'secret': false,
+    });
+    expect(
+      const EditInquiryBody(
+        kind: InquiryKind.product,
+        category: InquiryCategory.other,
+        title: 'x',
+        body: ' b ',
+        secret: true,
+      ).toJson(),
+      {'category': null, 'title': null, 'body': 'b', 'secret': true},
+    );
+  });
+
+  test('edit is checked before sending', () async {
+    final repo = _Repo();
+    final service = InquiryService(inquiryRepository: repo);
+    final refused = await service.edit(
+      '3',
+      const EditInquiryBody(kind: InquiryKind.oneToOne, title: ' ', body: 'b'),
+    );
+    expect(refused.message, 'iq_fill_all');
+    expect(repo.edited, isNull);
+    await service.edit(
+      '3',
+      const EditInquiryBody(kind: InquiryKind.product, body: 'b'),
+    );
+    expect(repo.edited, isNotNull);
+  });
+
+  test('photo limits: count, size, type', () async {
+    PhotoUpload photo(String name, int length) =>
+        PhotoUpload(bytes: Uint8List(length), fileName: name);
+    expect(photo('a.JPG', 1).contentType, 'image/jpeg');
+    expect(photo('a.webp', 1).contentType, 'image/webp');
+    expect(photo('a.pdf', 1).contentType, isNull);
+    expect(InquiryService.photoProblem(photo('a.png', 1), 5), 'iq_photo_max');
+    expect(
+      InquiryService.photoProblem(
+        photo('a.png', InquiryService.maxPhotoBytes + 1),
+        0,
+      ),
+      'iq_photo_too_big',
+    );
+    expect(
+      InquiryService.photoProblem(photo('a.pdf', 1), 0),
+      'iq_photo_invalid',
+    );
+    expect(
+      InquiryService.photoProblem(photo('a.png', 0), 0),
+      'iq_photo_invalid',
+    );
+    expect(InquiryService.photoProblem(photo('a.png', 1), 4), isNull);
+
+    final repo = _Repo();
+    final service = InquiryService(inquiryRepository: repo);
+    final refused = await service.addPhoto('3', photo('a.png', 1), current: 5);
+    expect(refused.code, InquiryService.localProblemCode);
+    expect(repo.uploaded, isNull);
+    await service.addPhoto('3', photo('a.png', 1), current: 1);
+    expect(repo.uploaded?.fileName, 'a.png');
+    await service.deletePhoto('3', '9');
+    expect(repo.deletedPhoto, '9');
   });
 }

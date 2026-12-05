@@ -9,6 +9,17 @@ abstract class InquiryServiceInterface {
   Future<ApiResult<IPage<InquiryModel>>> getMine(int page);
   Future<ApiResult<InquiryModel>> get(String id);
   Future<ApiResult<dynamic>> delete(String id);
+
+  /// Checked like [ask] first; only while OPEN (INQ_002).
+  Future<ApiResult<InquiryModel>> edit(String id, EditInquiryBody body);
+
+  /// Refused locally (see [InquiryService.photoProblem]) before upload.
+  Future<ApiResult<InquiryModel>> addPhoto(
+    String id,
+    PhotoUpload photo, {
+    int current = 0,
+  });
+  Future<ApiResult<InquiryModel>> deletePhoto(String id, String photoId);
   Future<ApiResult<IPage<QuestionModel>>> getItemQuestions(
     String itemId,
     int page, {

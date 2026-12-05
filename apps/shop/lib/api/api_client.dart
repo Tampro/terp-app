@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:homeplus_express/api/token_storage.dart';
 import 'package:homeplus_express/common/models/api_result.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 /// Trades a refresh token for new tokens; null = refused.
 typedef TokenRefresher = Future<Tokens?> Function(String refreshToken);
@@ -68,17 +69,56 @@ class ApiClient extends GetxService {
     T Function(dynamic data)? parse,
     bool auth = true,
     bool retry = true,
+  }) => _send(
+    (token) {
+      final req = http.Request(method, _uri(path, query))
+        ..headers.addAll(_headers(token, hasBody: body != null));
+      if (body != null) req.body = jsonEncode(body);
+      return req;
+    },
+    parse: parse,
+    auth: auth,
+    retry: retry,
+  );
+
+  /// One file as `multipart/form-data` part [field] (POST), with the same headers and 401 refresh as [request]. The
+  /// bytes are kept so the request can be rebuilt for the retry.
+  Future<ApiResult<T>> postMultipart<T>(
+    String path, {
+    required String field,
+    required List<int> bytes,
+    required String fileName,
+    String? contentType,
+    T Function(dynamic data)? parse,
+  }) => _send((token) {
+    final req = http.MultipartRequest('POST', _uri(path, null))
+      ..headers.addAll(_headers(token, hasBody: false))
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          field,
+          bytes,
+          filename: fileName,
+          contentType: contentType == null
+              ? null
+              : MediaType.parse(contentType),
+        ),
+      );
+    return req;
+  }, parse: parse);
+
+  Future<ApiResult<T>> _send<T>(
+    http.BaseRequest Function(String? token) build, {
+    T Function(dynamic data)? parse,
+    bool auth = true,
+    bool retry = true,
   }) async {
     final tokens = auth ? await tokenStorage.read() : null;
     final sentToken = tokens?.accessToken;
 
     final http.Response response;
     try {
-      final req = http.Request(method, _uri(path, query))
-        ..headers.addAll(_headers(sentToken, hasBody: body != null));
-      if (body != null) req.body = jsonEncode(body);
       response = await http.Response.fromStream(
-        await _http.send(req).timeout(timeout),
+        await _http.send(build(sentToken)).timeout(timeout),
       ).timeout(timeout);
     } catch (_) {
       return ApiResult<T>.network();
@@ -86,15 +126,7 @@ class ApiClient extends GetxService {
 
     if (response.statusCode == 401 && sentToken != null && retry) {
       if (await _refreshFor(sentToken)) {
-        return request(
-          method,
-          path,
-          query: query,
-          body: body,
-          parse: parse,
-          auth: auth,
-          retry: false,
-        );
+        return _send(build, parse: parse, auth: auth, retry: false);
       }
     }
     return _unwrap<T>(response, parse);

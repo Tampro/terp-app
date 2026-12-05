@@ -127,6 +127,9 @@ class AppConstants {
   static String get inquiries => shop('/inquiries');
   static String inquiry(String id) =>
       shop('/inquiries/${Uri.encodeComponent(id)}');
+  static String inquiryPhotos(String id) => '${inquiry(id)}/photos';
+  static String inquiryPhoto(String id, String photoId) =>
+      '${inquiryPhotos(id)}/${Uri.encodeComponent(photoId)}';
   static String itemQuestions(String itemId) =>
       shop('/items/${Uri.encodeComponent(itemId)}/questions');
 

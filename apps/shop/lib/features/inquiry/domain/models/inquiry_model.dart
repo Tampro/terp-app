@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:homeplus_express/common/models/page_model.dart';
 import 'package:homeplus_express/helper/json_helper.dart';
 
@@ -54,13 +56,15 @@ class InquiryPhotoModel {
   final String? id;
   final String? fileName;
   final String? viewUrl;
-  const InquiryPhotoModel({this.id, this.fileName, this.viewUrl});
+  final int? size;
+  const InquiryPhotoModel({this.id, this.fileName, this.viewUrl, this.size});
 
   factory InquiryPhotoModel.fromJson(Map<String, dynamic> json) =>
       InquiryPhotoModel(
         id: JsonHelper.toStr(json['id']),
         fileName: JsonHelper.toStr(json['fileName']),
         viewUrl: JsonHelper.toStr(json['viewUrl']),
+        size: json['size'] is num ? (json['size'] as num).toInt() : null,
       );
 }
 
@@ -214,6 +218,65 @@ class AskInquiryBody {
       'storeId': oneToOne ? null : JsonHelper.idToJson(blank(storeId)),
       'itemId': JsonHelper.idToJson(blank(itemId)),
       'secret': !oneToOne && secret,
+    };
+  }
+}
+
+/// PUT `shop('/inquiries/{id}')` (InquiryDtos.EditForm): full replacement of category, title, body, secret; only
+/// while OPEN. ONE_TO_ONE needs category + title; PRODUCT ignores them.
+class EditInquiryBody {
+  final InquiryKind kind;
+  final InquiryCategory? category;
+  final String? title;
+  final String body;
+  final bool secret;
+
+  const EditInquiryBody({
+    required this.kind,
+    this.category,
+    this.title,
+    required this.body,
+    this.secret = false,
+  });
+
+  /// Pre-filled from the question as it is now.
+  factory EditInquiryBody.of(InquiryModel q) => EditInquiryBody(
+    kind: InquiryKind.fromApi(q.kind) ?? InquiryKind.oneToOne,
+    category: InquiryCategory.fromApi(q.category),
+    title: q.title,
+    body: q.body ?? '',
+    secret: q.secret,
+  );
+
+  Map<String, dynamic> toJson() {
+    final oneToOne = kind == InquiryKind.oneToOne;
+    final t = title?.trim();
+    return {
+      'category': oneToOne ? category?.apiValue : null,
+      'title': oneToOne && t != null && t.isNotEmpty ? t : null,
+      'body': body.trim(),
+      'secret': !oneToOne && secret,
+    };
+  }
+}
+
+/// A picked photo ready for POST `shop('/inquiries/{id}/photos')` (multipart part `file`).
+class PhotoUpload {
+  final Uint8List bytes;
+  final String fileName;
+  const PhotoUpload({required this.bytes, required this.fileName});
+
+  /// The backend only checks `image/*`; JPG / PNG / WEBP / GIF are the documented types.
+  String? get contentType {
+    final dot = fileName.lastIndexOf('.');
+    final ext = dot < 0 ? '' : fileName.substring(dot + 1).toLowerCase();
+    return switch (ext) {
+      'jpg' || 'jpeg' => 'image/jpeg',
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      'gif' => 'image/gif',
+      'heic' => 'image/heic',
+      _ => null,
     };
   }
 }

@@ -209,4 +209,54 @@ void main() {
       expect(refreshCalls, 0);
     });
   });
+
+  group('multipart', () {
+    test(
+      'sends the file part with auth and retries once after refresh',
+      () async {
+        final storage = MemoryTokenStorage();
+        await storage.write(
+          const Tokens(accessToken: 'old', refreshToken: 'r'),
+        );
+        final seen = <http.Request>[];
+        final client = ApiClient(
+          baseUrl: 'http://api',
+          tokenStorage: storage,
+          refresher: (_) async =>
+              const Tokens(accessToken: 'new', refreshToken: 'r2'),
+          client: MockClient((req) async {
+            seen.add(req);
+            return seen.length == 1
+                ? _json(401, {'result': false})
+                : _json(200, {
+                    'result': true,
+                    'data': {'id': '3'},
+                  });
+          }),
+        );
+
+        final r = await client.postMultipart<String>(
+          '/v1/q/3/photos',
+          field: 'file',
+          bytes: [1, 2, 3],
+          fileName: 'a.png',
+          contentType: 'image/png',
+          parse: (d) => (d as Map)['id'] as String,
+        );
+
+        expect(r.data, '3');
+        expect(seen, hasLength(2));
+        expect(seen[0].headers['Authorization'], 'Bearer old');
+        expect(seen[1].headers['Authorization'], 'Bearer new');
+        expect(seen[1].method, 'POST');
+        expect(
+          seen[1].headers['content-type'],
+          startsWith('multipart/form-data'),
+        );
+        final body = utf8.decode(seen[1].bodyBytes, allowMalformed: true);
+        expect(body, contains('name="file"; filename="a.png"'));
+        expect(body, contains('content-type: image/png'));
+      },
+    );
+  });
 }

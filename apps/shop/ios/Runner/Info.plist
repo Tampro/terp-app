@@ -77,6 +77,10 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Homeplus Express uses the camera to attach photos to your questions.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Homeplus Express lets you choose photos to attach to your questions.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Homeplus Express uses your location once to find the store that delivers to you.</string>
 </dict>

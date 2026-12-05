@@ -1,3 +1,8 @@
+import 'package:homeplus_express/features/item/domain/models/item_model.dart';
+
+export 'package:homeplus_express/features/item/domain/models/item_model.dart'
+    show ItemModel;
+
 List<T> _list<T>(Object? raw, T Function(Map<String, dynamic>) item) =>
     raw is List
     ? raw.whereType<Map<String, dynamic>>().map(item).toList()
@@ -20,7 +25,7 @@ class BannerModel {
   final String? title;
   final String? imageUrl;
 
-  /// CATEGORY / ITEM / URL
+  /// CATEGORY (a shop category id) / ITEM (an inventory item id) / URL (https)
   final String? linkType;
   final String? linkTarget;
 
@@ -38,31 +43,6 @@ class BannerModel {
     imageUrl: json['imageUrl']?.toString(),
     linkType: json['linkType']?.toString(),
     linkTarget: json['linkTarget']?.toString(),
-  );
-}
-
-/// Item row as returned in home themes (store-service ItemRow). Prices are per store.
-class ItemModel {
-  final String? itemId;
-  final String? name;
-  final Object? salePrice;
-  final bool soldOut;
-  final String? mainImageUrl;
-
-  const ItemModel({
-    this.itemId,
-    this.name,
-    this.salePrice,
-    this.soldOut = false,
-    this.mainImageUrl,
-  });
-
-  factory ItemModel.fromJson(Map<String, dynamic> json) => ItemModel(
-    itemId: json['itemId']?.toString(),
-    name: json['name']?.toString(),
-    salePrice: json['salePrice'],
-    soldOut: json['soldOut'] == true,
-    mainImageUrl: json['mainImageUrl']?.toString(),
   );
 }
 

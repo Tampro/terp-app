@@ -48,10 +48,33 @@ class AppConstants {
   static String get home => pub('/home');
   static String get categories => pub('/categories');
   static String get member => me();
+  static String get resolveStore => pub('/resolve');
+  static String get shopCategories => pub('/shop-categories');
+  static String get popularKeywords => pub('/popular-keywords');
+  static String storeItems(String storeId) =>
+      pub('/stores/${Uri.encodeComponent(storeId)}/items');
+  static String storeItem(String storeId, String itemId) =>
+      '${storeItems(storeId)}/${Uri.encodeComponent(itemId)}';
+  static String storeSearch(String storeId) =>
+      pub('/stores/${Uri.encodeComponent(storeId)}/search');
+  static String shopCategoryItems(String storeId, String id) => pub(
+    '/stores/${Uri.encodeComponent(storeId)}/shop-categories/'
+    '${Uri.encodeComponent(id)}/items',
+  );
+
+  /// List page size of every paged call.
+  static const int pageSize = 20;
+
+  /// App link of an item (share). TODO(assumption): https universal links need the G-10 host.
+  static String itemAppLink(String itemId) =>
+      'homeplus-express://item/${Uri.encodeComponent(itemId)}';
 
   // ------------------------------------------------------------------ storage keys
   static const String tokensKey = 'erp.shop.tokens';
   static const String languageKey = 'erp.shop.language';
+  static const String storeKey = 'erp.shop.store';
+  static const String recentItemsKey = 'erp.shop.recent';
+  static const String recentSearchesKey = 'erp.shop.recent-searches';
 
   // ------------------------------------------------------------------ languages
   static const String defaultLanguage = 'ko';

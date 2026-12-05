@@ -9,6 +9,22 @@ import 'package:homeplus_express/features/auth/domain/repositories/auth_reposito
 import 'package:homeplus_express/features/auth/domain/repositories/auth_repository_interface.dart';
 import 'package:homeplus_express/features/auth/domain/services/auth_service.dart';
 import 'package:homeplus_express/features/auth/domain/services/auth_service_interface.dart';
+import 'package:homeplus_express/features/cart/controllers/cart_controller.dart';
+import 'package:homeplus_express/features/item/controllers/item_controller.dart';
+import 'package:homeplus_express/features/item/domain/repositories/item_repository.dart';
+import 'package:homeplus_express/features/item/domain/repositories/item_repository_interface.dart';
+import 'package:homeplus_express/features/item/domain/services/item_service.dart';
+import 'package:homeplus_express/features/item/domain/services/item_service_interface.dart';
+import 'package:homeplus_express/features/search/controllers/search_controller.dart';
+import 'package:homeplus_express/features/search/domain/repositories/search_repository.dart';
+import 'package:homeplus_express/features/search/domain/repositories/search_repository_interface.dart';
+import 'package:homeplus_express/features/search/domain/services/search_service.dart';
+import 'package:homeplus_express/features/search/domain/services/search_service_interface.dart';
+import 'package:homeplus_express/features/store/controllers/store_controller.dart';
+import 'package:homeplus_express/features/store/domain/repositories/store_repository.dart';
+import 'package:homeplus_express/features/store/domain/repositories/store_repository_interface.dart';
+import 'package:homeplus_express/features/store/domain/services/store_service.dart';
+import 'package:homeplus_express/features/store/domain/services/store_service_interface.dart';
 import 'package:homeplus_express/features/category/controllers/category_controller.dart';
 import 'package:homeplus_express/features/category/domain/repositories/category_repository.dart';
 import 'package:homeplus_express/features/category/domain/repositories/category_repository_interface.dart';
@@ -100,6 +116,20 @@ Future<Map<String, Map<String, String>>> init() async {
   );
   Get.put(AuthController(authService: Get.find()), permanent: true);
 
+  // Store (before home: the selected store drives home, catalog and search)
+  Get.lazyPut<StoreRepositoryInterface>(
+    () => StoreRepository(apiClient: Get.find(), sharedPreferences: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<StoreServiceInterface>(
+    () => StoreService(
+      storeRepository: Get.find(),
+      locationProvider: const GeolocatorLocationProvider(),
+    ),
+    fenix: true,
+  );
+  Get.put(StoreController(storeService: Get.find()), permanent: true);
+
   // Home
   Get.lazyPut<HomeRepositoryInterface>(
     () => HomeRepository(apiClient: Get.find()),
@@ -109,7 +139,10 @@ Future<Map<String, Map<String, String>>> init() async {
     () => HomeService(homeRepository: Get.find()),
     fenix: true,
   );
-  Get.lazyPut(() => HomeController(homeService: Get.find()), fenix: true);
+  Get.lazyPut(
+    () => HomeController(homeService: Get.find(), storeController: Get.find()),
+    fenix: true,
+  );
 
   // Category
   Get.lazyPut<CategoryRepositoryInterface>(
@@ -124,6 +157,38 @@ Future<Map<String, Map<String, String>>> init() async {
     () => CategoryController(categoryService: Get.find()),
     fenix: true,
   );
+
+  // Item (catalog, item detail, recently viewed)
+  Get.lazyPut<ItemRepositoryInterface>(
+    () => ItemRepository(apiClient: Get.find(), sharedPreferences: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<ItemServiceInterface>(
+    () => ItemService(itemRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(() => ItemController(itemService: Get.find()), fenix: true);
+
+  // Search
+  Get.lazyPut<SearchRepositoryInterface>(
+    () =>
+        SearchRepository(apiClient: Get.find(), sharedPreferences: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<SearchServiceInterface>(
+    () => SearchService(searchRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(
+    () => ShopSearchController(
+      searchService: Get.find(),
+      storeController: Get.find(),
+    ),
+    fenix: true,
+  );
+
+  // Cart: placeholder until the cart batch (keeps the addToCart API).
+  Get.lazyPut(() => CartController(), fenix: true);
 
   return Messages.load();
 }

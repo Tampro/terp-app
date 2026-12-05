@@ -487,5 +487,11 @@
   "ord_pay_failed": "Payment failed. Please try again.",
   "ord_pay_expired": "The payment session expired. Please pay again.",
   "ord_pay_pending": "Checking the payment result. Please check the order status shortly.",
-  "close": "Close"
+  "close": "Close",
+  "inbox_title": "Notifications",
+  "inbox_tab_order": "Orders",
+  "inbox_tab_benefit": "Benefits",
+  "inbox_tab_cs": "Support",
+  "inbox_read_all": "Mark all read",
+  "inbox_empty": "No notifications."
 }

@@ -41,6 +41,11 @@ import 'package:homeplus_express/features/review/domain/repositories/review_repo
 import 'package:homeplus_express/features/review/domain/repositories/review_repository_interface.dart';
 import 'package:homeplus_express/features/review/domain/services/review_service.dart';
 import 'package:homeplus_express/features/review/domain/services/review_service_interface.dart';
+import 'package:homeplus_express/features/inbox/controllers/inbox_controller.dart';
+import 'package:homeplus_express/features/inbox/domain/repositories/inbox_repository.dart';
+import 'package:homeplus_express/features/inbox/domain/repositories/inbox_repository_interface.dart';
+import 'package:homeplus_express/features/inbox/domain/services/inbox_service.dart';
+import 'package:homeplus_express/features/inbox/domain/services/inbox_service_interface.dart';
 import 'package:homeplus_express/features/notice/controllers/notice_controller.dart';
 import 'package:homeplus_express/features/notice/domain/repositories/notice_repository.dart';
 import 'package:homeplus_express/features/notice/domain/repositories/notice_repository_interface.dart';
@@ -463,6 +468,17 @@ Future<Map<String, Map<String, String>>> init() async {
     fenix: true,
   );
   Get.lazyPut(() => NoticeController(noticeService: Get.find()), fenix: true);
+
+  // Customer inbox (AP-02)
+  Get.lazyPut<InboxRepositoryInterface>(
+    () => InboxRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<InboxServiceInterface>(
+    () => InboxService(inboxRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(() => InboxController(inboxService: Get.find()), fenix: true);
 
   return Messages.load();
 }

@@ -7,6 +7,7 @@ import 'package:homeplus_express/features/item/controllers/item_controller.dart'
 import 'package:homeplus_express/features/item/domain/models/item_model.dart';
 import 'package:homeplus_express/features/item/domain/services/item_service_interface.dart';
 import 'package:homeplus_express/features/item/widgets/add_to_cart_widget.dart';
+import 'package:homeplus_express/features/item/widgets/item_feedback_widget.dart';
 import 'package:homeplus_express/features/store/controllers/store_controller.dart';
 import 'package:homeplus_express/features/store/widgets/store_bar_widget.dart';
 import 'package:homeplus_express/helper/html_helper.dart';
@@ -229,6 +230,12 @@ class _DetailBody extends StatelessWidget {
               ],
             ),
           ),
+          if (item.itemId != null)
+            ItemFeedbackWidget(
+              itemId: item.itemId!,
+              storeId: storeId,
+              itemName: item.name,
+            ),
         ],
       ),
     );

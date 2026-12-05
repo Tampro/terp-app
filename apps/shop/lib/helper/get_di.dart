@@ -4,6 +4,31 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:get/get.dart';
 import 'package:homeplus_express/api/api_client.dart';
 import 'package:homeplus_express/api/token_storage.dart';
+import 'package:homeplus_express/features/aftersale/controllers/aftersale_controller.dart';
+import 'package:homeplus_express/features/aftersale/domain/repositories/aftersale_repository.dart';
+import 'package:homeplus_express/features/aftersale/domain/repositories/aftersale_repository_interface.dart';
+import 'package:homeplus_express/features/aftersale/domain/services/aftersale_service.dart';
+import 'package:homeplus_express/features/aftersale/domain/services/aftersale_service_interface.dart';
+import 'package:homeplus_express/features/inquiry/controllers/inquiry_controller.dart';
+import 'package:homeplus_express/features/inquiry/domain/repositories/inquiry_repository.dart';
+import 'package:homeplus_express/features/inquiry/domain/repositories/inquiry_repository_interface.dart';
+import 'package:homeplus_express/features/inquiry/domain/services/inquiry_service.dart';
+import 'package:homeplus_express/features/inquiry/domain/services/inquiry_service_interface.dart';
+import 'package:homeplus_express/features/loyalty/controllers/loyalty_controller.dart';
+import 'package:homeplus_express/features/loyalty/domain/repositories/loyalty_repository.dart';
+import 'package:homeplus_express/features/loyalty/domain/repositories/loyalty_repository_interface.dart';
+import 'package:homeplus_express/features/loyalty/domain/services/loyalty_service.dart';
+import 'package:homeplus_express/features/loyalty/domain/services/loyalty_service_interface.dart';
+import 'package:homeplus_express/features/review/controllers/review_controller.dart';
+import 'package:homeplus_express/features/review/domain/repositories/review_repository.dart';
+import 'package:homeplus_express/features/review/domain/repositories/review_repository_interface.dart';
+import 'package:homeplus_express/features/review/domain/services/review_service.dart';
+import 'package:homeplus_express/features/review/domain/services/review_service_interface.dart';
+import 'package:homeplus_express/features/support/controllers/support_controller.dart';
+import 'package:homeplus_express/features/support/domain/repositories/support_repository.dart';
+import 'package:homeplus_express/features/support/domain/repositories/support_repository_interface.dart';
+import 'package:homeplus_express/features/support/domain/services/support_service.dart';
+import 'package:homeplus_express/features/support/domain/services/support_service_interface.dart';
 import 'package:homeplus_express/features/auth/controllers/auth_controller.dart';
 import 'package:homeplus_express/features/auth/domain/repositories/auth_repository.dart';
 import 'package:homeplus_express/features/auth/domain/repositories/auth_repository_interface.dart';
@@ -276,6 +301,75 @@ Future<Map<String, Map<String, String>>> init() async {
     fenix: true,
   );
   Get.lazyPut(() => CouponController(couponService: Get.find()), fenix: true);
+
+  // Grade and points
+  Get.lazyPut<LoyaltyRepositoryInterface>(
+    () => LoyaltyRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<LoyaltyServiceInterface>(
+    () => LoyaltyService(loyaltyRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(() => LoyaltyController(loyaltyService: Get.find()), fenix: true);
+
+  // Returns and exchanges
+  Get.lazyPut<AftersaleRepositoryInterface>(
+    () => AftersaleRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<AftersaleServiceInterface>(
+    () => AftersaleService(aftersaleRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(
+    () => AftersaleController(
+      aftersaleService: Get.find(),
+      orderService: Get.find(),
+    ),
+    fenix: true,
+  );
+
+  // Reviews
+  Get.lazyPut<ReviewRepositoryInterface>(
+    () => ReviewRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<ReviewServiceInterface>(
+    () => ReviewService(reviewRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(() => ReviewController(reviewService: Get.find()), fenix: true);
+
+  // Questions (1:1 and product Q&A)
+  Get.lazyPut<InquiryRepositoryInterface>(
+    () => InquiryRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<InquiryServiceInterface>(
+    () => InquiryService(inquiryRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(() => InquiryController(inquiryService: Get.find()), fenix: true);
+
+  // Customer centre (public support portal; slug from the storefront home)
+  Get.lazyPut<SupportRepositoryInterface>(
+    () => SupportRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<SupportServiceInterface>(
+    () => SupportService(
+      supportRepository: Get.find(),
+      slugSource: () async {
+        final loaded = Get.find<HomeController>().home;
+        if (loaded != null) return loaded.supportSlug;
+        final r = await Get.find<HomeServiceInterface>().getHome();
+        return r.data?.supportSlug;
+      },
+    ),
+    fenix: true,
+  );
+  Get.lazyPut(() => SupportController(supportService: Get.find()), fenix: true);
 
   return Messages.load();
 }

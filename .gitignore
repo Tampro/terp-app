@@ -20,6 +20,7 @@ build
 # Claude Code (local only)
 .claude/
 CLAUDE.md
+AGENTS.md
 
 # Logs
 npm-debug.log*

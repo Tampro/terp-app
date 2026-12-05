@@ -1,8 +1,10 @@
 import 'package:homeplus_express/common/models/api_result.dart';
+import 'package:homeplus_express/common/models/page_model.dart';
 import 'package:homeplus_express/features/aftersale/domain/models/aftersale_model.dart';
 import 'package:homeplus_express/features/aftersale/domain/repositories/aftersale_repository_interface.dart';
 import 'package:homeplus_express/features/aftersale/domain/services/aftersale_service_interface.dart';
 import 'package:homeplus_express/features/order/domain/models/order_model.dart';
+import 'package:homeplus_express/util/app_constants.dart';
 
 /// C-12 returns and exchanges of a DELIVERED order within the return window (30 days, Asia/Seoul). The backend decides
 /// the window and the quantities left (RET_001..005, EXC_001..003); the app only blocks what is plainly wrong.
@@ -84,6 +86,40 @@ class AftersaleService implements AftersaleServiceInterface {
       );
     }
     return aftersaleRepository.request(kind, orderNo, body);
+  }
+
+  @override
+  Future<ApiResult<IPage<AftersaleRequestModel>>> getMine(
+    AftersaleKind kind,
+    int page, {
+    String? status,
+  }) => aftersaleRepository.getMine(
+    kind,
+    AftersaleStatus.forKind(kind).contains(status) ? status : null,
+    page,
+    AppConstants.pageSize,
+  );
+
+  @override
+  Future<ApiResult<AftersaleRequestModel>> getOne(
+    AftersaleKind kind,
+    String number,
+  ) => aftersaleRepository.getOne(kind, number);
+
+  @override
+  Future<ApiResult<AftersaleRequestModel>> cancel(
+    AftersaleRequestModel request,
+  ) async {
+    final no = request.number;
+    if (no == null || !request.isCancellable) {
+      return const ApiResult(
+        statusCode: 400,
+        result: false,
+        code: localProblemCode,
+        message: 'as_cancel_not_allowed',
+      );
+    }
+    return aftersaleRepository.cancel(request.kind, no);
   }
 
   /// Code of a refusal made in the app (message = i18n key), never sent by the backend.

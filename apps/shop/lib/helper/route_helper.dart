@@ -1,7 +1,9 @@
 import 'package:get/get.dart';
 import 'package:homeplus_express/features/aftersale/domain/models/aftersale_model.dart';
+import 'package:homeplus_express/features/aftersale/screens/aftersale_detail_screen.dart';
 import 'package:homeplus_express/features/aftersale/screens/aftersale_request_screen.dart';
 import 'package:homeplus_express/features/aftersale/screens/aftersale_screen.dart';
+import 'package:homeplus_express/features/aftersale/screens/my_aftersale_screen.dart';
 import 'package:homeplus_express/features/inquiry/domain/models/inquiry_model.dart';
 import 'package:homeplus_express/features/inquiry/screens/inquiry_ask_screen.dart';
 import 'package:homeplus_express/features/inquiry/screens/inquiry_detail_screen.dart';
@@ -49,6 +51,8 @@ class RouteHelper {
   static const String mileage = '/mileage';
   static const String aftersale = '/aftersale';
   static const String aftersaleRequest = '/aftersale/request';
+  static const String myAftersale = '/aftersale/mine';
+  static const String aftersaleDetail = '/aftersale/detail';
   static const String myReviews = '/reviews';
   static const String reviewWrite = '/reviews/write';
   static const String itemReviews = '/item/reviews';
@@ -87,6 +91,9 @@ class RouteHelper {
       '$aftersale?${_query({'no': orderNo})}';
   static String getAftersaleRequestRoute(String orderNo, AftersaleKind kind) =>
       '$aftersaleRequest?${_query({'no': orderNo, 'kind': kind.param})}';
+  static String getMyAftersaleRoute() => myAftersale;
+  static String getAftersaleDetailRoute(AftersaleKind kind, String number) =>
+      '$aftersaleDetail?${_query({'kind': kind.param, 'no': number})}';
   static String getMyReviewsRoute() => myReviews;
 
   /// Write ([orderNo] + [itemId]) or edit ([id] + current [rating] / [content]).
@@ -197,6 +204,15 @@ class RouteHelper {
       page: () => AftersaleRequestScreen(
         orderNo: Get.parameters['no'] ?? '',
         kind: AftersaleKind.fromParam(Get.parameters['kind']),
+      ),
+    ),
+    GetPage(name: myAftersale, page: () => const MyAftersaleScreen()),
+    GetPage(
+      name: aftersaleDetail,
+      page: () => AftersaleDetailScreen(
+        key: ValueKey('${Get.parameters['kind']}/${Get.parameters['no']}'),
+        kind: AftersaleKind.fromParam(Get.parameters['kind']),
+        number: Get.parameters['no'] ?? '',
       ),
     ),
     GetPage(name: myReviews, page: () => const MyReviewsScreen()),

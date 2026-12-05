@@ -10,8 +10,8 @@ import 'package:homeplus_express/helper/route_helper.dart';
 import 'package:homeplus_express/util/dimensions.dart';
 import 'package:homeplus_express/util/material.dart';
 
-/// C-12 returns / exchanges of one delivered order: the requests made so far and the two request buttons. The backend
-/// has no "my returns" list across orders, no detail and no cancel: only this per-order list.
+/// C-12 returns / exchanges of one delivered order: the requests made so far (tap: detail, cancel while REQUESTED) and
+/// the two request buttons. All orders' requests are on MyAftersaleScreen.
 class AftersaleScreen extends StatefulWidget {
   final String orderNo;
   const AftersaleScreen({super.key, required this.orderNo});

@@ -20,4 +20,10 @@ class DateConverterHelper {
     final date = toSeoul(iso);
     return date == null ? '' : DateFormat('yyyy.MM.dd HH:mm').format(date);
   }
+
+  /// A calendar date with no zone (LocalDate, 2026-12-31) → 2026.12.31, without shifting it to Seoul.
+  static String localDateToDisplay(String? date) {
+    final parsed = date == null ? null : DateTime.tryParse(date);
+    return parsed == null ? '' : DateFormat('yyyy.MM.dd').format(parsed);
+  }
 }

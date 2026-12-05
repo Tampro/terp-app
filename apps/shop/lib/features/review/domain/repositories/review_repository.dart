@@ -48,4 +48,12 @@ class ReviewRepository implements ReviewRepositoryInterface {
         ? ItemReviewsModel.fromJson(d)
         : const ItemReviewsModel(),
   );
+
+  @override
+  Future<ApiResult<IPage<ReviewableModel>>> getReviewable(int page, int size) =>
+      apiClient.getData(
+        AppConstants.reviewableItems,
+        query: {'page': page, 'size': size},
+        parse: ReviewableModel.pageFromJson,
+      );
 }

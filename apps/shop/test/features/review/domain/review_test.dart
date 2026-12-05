@@ -4,6 +4,7 @@ import 'package:homeplus_express/common/models/page_model.dart';
 import 'package:homeplus_express/features/review/domain/models/review_model.dart';
 import 'package:homeplus_express/features/review/domain/repositories/review_repository_interface.dart';
 import 'package:homeplus_express/features/review/domain/services/review_service.dart';
+import 'package:homeplus_express/helper/date_converter_helper.dart';
 
 /// CustomerReviewController.ItemReviewsDto (summary + ResponseListDto of ReviewDto).
 const _itemReviews = {
@@ -37,7 +38,44 @@ const _itemReviews = {
   },
 };
 
+/// ReviewDtos.ReviewableDto.
+Map<String, dynamic> _reviewable(String orderNo, String itemId) => {
+  'orderId': '9',
+  'orderNo': orderNo,
+  'storeName': '서초점',
+  'itemId': itemId,
+  'itemName': '계란 10구',
+  'quantity': 2,
+  'deliveredAt': '2026-12-01T03:00:00Z',
+  'reviewableUntil': '2026-12-31',
+};
+
 class _Repo implements ReviewRepositoryInterface {
+  /// Pages served by [getReviewable]; null = fail.
+  List<List<Map<String, dynamic>>>? reviewablePages = const [];
+  final List<(int, int)> reviewableCalls = [];
+
+  @override
+  Future<ApiResult<IPage<ReviewableModel>>> getReviewable(
+    int page,
+    int size,
+  ) async {
+    reviewableCalls.add((page, size));
+    final pages = reviewablePages;
+    if (pages == null) {
+      return const ApiResult(statusCode: 404, result: false, code: 'ORD_001');
+    }
+    return ApiResult(
+      statusCode: 200,
+      data: ReviewableModel.pageFromJson({
+        'content': page < pages.length ? pages[page] : const [],
+        'page': page,
+        'size': size,
+        'last': page >= pages.length - 1,
+      }),
+    );
+  }
+
   ReviewWriteBody? written;
   (String, int, String)? edited;
   int? itemSize;
@@ -145,4 +183,48 @@ void main() {
     await service.getForItem('11', 0);
     expect(repo.itemSize, 20);
   });
+
+  test('ReviewableDto parses, the deadline is a plain date', () {
+    final m = ReviewableModel.pageFromJson({
+      'content': [_reviewable('HE-1', '11')],
+      'last': true,
+    }).content.single;
+    expect(m.orderNo, 'HE-1');
+    expect(m.itemId, '11');
+    expect(m.itemName, '계란 10구');
+    expect(m.quantity, 2);
+    expect(m.storeName, '서초점');
+    expect(m.deliveredAt, '2026-12-01T03:00:00Z');
+    expect(m.reviewableUntil, '2026-12-31');
+    expect(
+      DateConverterHelper.localDateToDisplay(m.reviewableUntil),
+      '2026.12.31',
+    );
+  });
+
+  test('reviewable item ids of one order read every page', () async {
+    final repo = _Repo()
+      ..reviewablePages = [
+        [_reviewable('HE-1', '11'), _reviewable('HE-2', '12')],
+        [_reviewable('HE-1', '13')],
+      ];
+    final service = ReviewService(reviewRepository: repo);
+    final r = await service.reviewableItemIds('HE-1');
+    expect(r.data, {'11', '13'});
+    expect(repo.reviewableCalls, [(0, 100), (1, 100)]);
+
+    await service.getReviewable(2);
+    expect(repo.reviewableCalls.last, (2, 20));
+  });
+
+  test(
+    'a failed reviewable call is passed on (the order screen falls back)',
+    () async {
+      final repo = _Repo()..reviewablePages = null;
+      final r = await ReviewService(reviewRepository: repo)
+          .reviewableItemIds('HE-1');
+      expect(r.isSuccess, isFalse);
+      expect(r.code, 'ORD_001');
+    },
+  );
 }

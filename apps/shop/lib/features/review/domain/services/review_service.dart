@@ -13,6 +13,10 @@ class ReviewService implements ReviewServiceInterface {
   static const int contentMax = 1000;
   static const String localProblemCode = 'APP_VALIDATION';
 
+  /// The reviewable list is read in pages of [reviewablePageSize] (the backend's page cap is 100), up to this many.
+  static const int reviewableMaxPages = 5;
+  static const int reviewablePageSize = 100;
+
   final ReviewRepositoryInterface reviewRepository;
   ReviewService({required this.reviewRepository});
 
@@ -55,6 +59,34 @@ class ReviewService implements ReviewServiceInterface {
 
   @override
   Future<ApiResult<dynamic>> delete(String id) => reviewRepository.delete(id);
+
+  @override
+  Future<ApiResult<IPage<ReviewableModel>>> getReviewable(int page) =>
+      reviewRepository.getReviewable(page, AppConstants.pageSize);
+
+  @override
+  Future<ApiResult<Set<String>>> reviewableItemIds(String orderNo) async {
+    final ids = <String>{};
+    for (var page = 0; page < reviewableMaxPages; page++) {
+      final r = await reviewRepository.getReviewable(page, reviewablePageSize);
+      if (!r.isSuccess) {
+        return ApiResult(
+          statusCode: r.statusCode,
+          result: false,
+          code: r.code,
+          message: r.message,
+          errors: r.errors,
+        );
+      }
+      final data = r.data ?? const IPage<ReviewableModel>();
+      for (final i in data.content) {
+        final id = i.itemId;
+        if (i.orderNo == orderNo && id != null) ids.add(id);
+      }
+      if (data.last || data.content.isEmpty) break;
+    }
+    return ApiResult(statusCode: 200, data: ids);
+  }
 
   @override
   Future<ApiResult<ItemReviewsModel>> getForItem(

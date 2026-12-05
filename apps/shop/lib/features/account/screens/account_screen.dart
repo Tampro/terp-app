@@ -1,0 +1,75 @@
+import 'package:get/get.dart';
+import 'package:homeplus_express/common/widgets/custom_button_widget.dart';
+import 'package:homeplus_express/features/auth/controllers/auth_controller.dart';
+import 'package:homeplus_express/features/auth/domain/models/auth_state.dart';
+import 'package:homeplus_express/features/language/widgets/language_switch_widget.dart';
+import 'package:homeplus_express/helper/date_converter_helper.dart';
+import 'package:homeplus_express/helper/route_helper.dart';
+import 'package:homeplus_express/util/dimensions.dart';
+import 'package:homeplus_express/util/material.dart';
+import 'package:homeplus_express/util/styles.dart';
+
+class AccountScreen extends StatelessWidget {
+  const AccountScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text('tab_account'.tr)),
+    body: GetBuilder<AuthController>(
+      builder: (auth) {
+        final state = auth.state;
+        return ListView(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+          children: [
+            if (state.status == AuthStatus.guest) ...[
+              Text('account_guest'.tr),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+              CustomButtonWidget(
+                buttonText: 'account_login'.tr,
+                icon: Icons.login,
+                isLoading: auth.isLoading,
+                onPressed: auth.login,
+              ),
+            ] else ...[
+              Text(
+                state.displayName ?? 'account_member'.tr,
+                style: robotoBold.copyWith(
+                  fontSize: Dimensions.fontSizeExtraLarge,
+                ),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              if (state.status == AuthStatus.member)
+                Text(
+                  'account_member_since'.trParams({
+                    'date': DateConverterHelper.dateToDisplay(
+                      state.member?.joinedAt,
+                    ),
+                  }),
+                )
+              else ...[
+                Text('account_not_member'.tr),
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+                CustomButtonWidget(
+                  buttonText: 'join_submit'.tr,
+                  onPressed: () => Get.toNamed(RouteHelper.getJoinRoute()),
+                ),
+              ],
+            ],
+            const SizedBox(height: Dimensions.paddingSizeLarge),
+            Text('language'.tr, style: robotoMedium),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            const LanguageSwitchWidget(),
+            if (state.status != AuthStatus.guest) ...[
+              const SizedBox(height: Dimensions.paddingSizeLarge),
+              CustomButtonWidget(
+                buttonText: 'account_logout'.tr,
+                outlined: true,
+                onPressed: auth.logout,
+              ),
+            ],
+          ],
+        );
+      },
+    ),
+  );
+}

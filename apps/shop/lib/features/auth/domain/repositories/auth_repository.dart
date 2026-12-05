@@ -1,4 +1,5 @@
 import 'package:flutter_appauth/flutter_appauth.dart';
+import 'package:get/get.dart';
 import 'package:homeplus_express/api/api_client.dart';
 import 'package:homeplus_express/api/token_storage.dart';
 import 'package:homeplus_express/common/models/api_result.dart';
@@ -31,6 +32,11 @@ class AuthRepository implements AuthRepositoryInterface {
           serviceConfiguration: _serviceConfiguration,
           scopes: AppConstants.scopes,
           allowInsecureConnections: _insecure,
+          // Show the Keycloak login page in the app's language.
+          additionalParameters: {
+            'ui_locales':
+                Get.locale?.languageCode ?? AppConstants.defaultLanguage,
+          },
         ),
       );
       final access = response.accessToken;
@@ -75,6 +81,13 @@ class AuthRepository implements AuthRepositoryInterface {
   Future<ApiResult<MemberModel>> join(JoinBody body) => apiClient.postData(
     AppConstants.member,
     body.toJson(),
+    parse: (d) => MemberModel.fromJson(d as Map<String, dynamic>),
+  );
+
+  @override
+  Future<ApiResult<MemberModel>> verifyAge() => apiClient.postData(
+    AppConstants.ageVerification,
+    null,
     parse: (d) => MemberModel.fromJson(d as Map<String, dynamic>),
   );
 }

@@ -7,7 +7,7 @@ class HomeService implements HomeServiceInterface {
   final HomeRepositoryInterface homeRepository;
   HomeService({required this.homeRepository});
 
-  /// TODO(next): pass the selected store once store selection exists (prices / theme items need it).
+  /// Theme items come only with [storeId] (the selected store).
   @override
   Future<ApiResult<HomeModel>> getHome({String? storeId}) =>
       homeRepository.getHome(storeId: storeId);

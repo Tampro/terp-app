@@ -2,10 +2,11 @@ import 'package:get/get.dart';
 import 'package:homeplus_express/common/widgets/custom_shimmer_widget.dart';
 import 'package:homeplus_express/common/widgets/state_message_widget.dart';
 import 'package:homeplus_express/features/category/controllers/category_controller.dart';
+import 'package:homeplus_express/helper/route_helper.dart';
 import 'package:homeplus_express/theme/brand_colors.dart';
 import 'package:homeplus_express/util/material.dart';
 
-/// Category list. Opening a category needs a selected store (next work).
+/// Category list → items of the category at the selected store (C-07).
 class CategoryScreen extends StatelessWidget {
   const CategoryScreen({super.key});
 
@@ -40,6 +41,15 @@ class CategoryScreen extends StatelessWidget {
                     Theme.of(context).colorScheme.primary,
               ),
               title: Text(categories[i].name ?? ''),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: categories[i].id == null
+                  ? null
+                  : () => Get.toNamed(
+                      RouteHelper.getCategoryItemsRoute(
+                        categories[i].id!,
+                        name: categories[i].name,
+                      ),
+                    ),
             ),
           );
         }

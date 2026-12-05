@@ -16,9 +16,9 @@ class SplashController extends GetxController {
   Future<void> init() async {
     settings = await splashService.getPublicSettings();
     Get.find<ThemeController>().applyBrand(settings?.themeColor);
-    await Get.find<LanguageController>().applyDefault(
-      settings?.defaultLanguage,
-    );
+    // The backend `system.defaultLanguage` is the ERP staff default, not the
+    // shop's: the app keeps the saved choice or falls back to ko (AQ-07).
+    await Get.find<LanguageController>().applyDefault(null);
     await Get.find<AuthController>().restore();
     Get.offAllNamed(RouteHelper.getDashboardRoute());
   }

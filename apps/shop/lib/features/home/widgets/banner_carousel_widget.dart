@@ -1,9 +1,24 @@
 import 'dart:async';
 
+import 'package:get/get.dart';
 import 'package:homeplus_express/common/widgets/custom_image_widget.dart';
 import 'package:homeplus_express/features/home/domain/models/home_model.dart';
+import 'package:homeplus_express/helper/route_helper.dart';
 import 'package:homeplus_express/util/dimensions.dart';
 import 'package:homeplus_express/util/material.dart';
+
+/// ITEM → item detail, CATEGORY (a shop category id) → collection.
+/// TODO(next): URL (https) opens the browser once url_launcher is added.
+void openBanner(BannerModel banner) {
+  final target = banner.linkTarget;
+  if (target == null || target.isEmpty) return;
+  switch (banner.linkType) {
+    case 'ITEM':
+      Get.toNamed(RouteHelper.getItemRoute(target));
+    case 'CATEGORY':
+      Get.toNamed(RouteHelper.getCollectionRoute(target, name: banner.title));
+  }
+}
 
 class BannerCarouselWidget extends StatefulWidget {
   final List<BannerModel> banners;
@@ -59,9 +74,14 @@ class _BannerCarouselWidgetState extends State<BannerCarouselWidget> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(Dimensions.radiusLarge),
-                child: CustomImageWidget(
-                  image: widget.banners[i].imageUrl,
-                  semanticLabel: widget.banners[i].title,
+                child: Material(
+                  child: InkWell(
+                    onTap: () => openBanner(widget.banners[i]),
+                    child: CustomImageWidget(
+                      image: widget.banners[i].imageUrl,
+                      semanticLabel: widget.banners[i].title,
+                    ),
+                  ),
                 ),
               ),
             ),

@@ -105,6 +105,38 @@ class AppConstants {
   static const int walletPageSize = 20;
   static const int walletMaxPageSize = 100;
 
+  // Grade (C-14)
+  static String get myGrade => shop('/me/grade');
+
+  // After-sale (C-12): returns / exchanges of one delivered order
+  static String orderReturns(String orderNo) => '${order(orderNo)}/returns';
+  static String orderExchanges(String orderNo) => '${order(orderNo)}/exchanges';
+
+  // Reviews (C-13)
+  static String get reviews => shop('/reviews');
+  static String get myReviews => shop('/reviews/me');
+  static String review(String id) =>
+      shop('/reviews/${Uri.encodeComponent(id)}');
+  static String itemReviews(String itemId) =>
+      shop('/items/${Uri.encodeComponent(itemId)}/reviews');
+
+  /// Item reviews accept pages of at most 50.
+  static const int itemReviewsMaxPageSize = 50;
+
+  // Inquiries (C-13)
+  static String get inquiries => shop('/inquiries');
+  static String inquiry(String id) =>
+      shop('/inquiries/${Uri.encodeComponent(id)}');
+  static String itemQuestions(String itemId) =>
+      shop('/items/${Uri.encodeComponent(itemId)}/questions');
+
+  // Customer centre (C-19): the company's public support portal, no token. The slug is the home's `supportSlug`.
+  static String support(String slug, [String path = '']) =>
+      '/v1/public/support/${Uri.encodeComponent(slug)}$path';
+  static String supportFaqs(String slug) => support(slug, '/faqs');
+  static String supportPage(String slug, String pageSlug) =>
+      support(slug, '/pages/${Uri.encodeComponent(pageSlug)}');
+
   /// App link of an item (share). TODO(assumption): https universal links need the G-10 host.
   static String itemAppLink(String itemId) =>
       'homeplus-express://item/${Uri.encodeComponent(itemId)}';

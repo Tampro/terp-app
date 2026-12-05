@@ -4,6 +4,7 @@ import 'package:homeplus_express/features/account/widgets/mileage_balance_widget
 import 'package:homeplus_express/features/auth/controllers/auth_controller.dart';
 import 'package:homeplus_express/features/auth/domain/models/auth_state.dart';
 import 'package:homeplus_express/features/language/widgets/language_switch_widget.dart';
+import 'package:homeplus_express/features/loyalty/widgets/grade_card_widget.dart';
 import 'package:homeplus_express/helper/date_converter_helper.dart';
 import 'package:homeplus_express/helper/route_helper.dart';
 import 'package:homeplus_express/util/dimensions.dart';
@@ -58,6 +59,7 @@ class AccountScreen extends StatelessWidget {
             ],
             if (auth.isMember) ...[
               const SizedBox(height: Dimensions.paddingSizeDefault),
+              const GradeCardWidget(),
               const MileageBalanceWidget(),
               Card(
                 child: Column(
@@ -77,10 +79,33 @@ class AccountScreen extends StatelessWidget {
                       'coupon_wallet'.tr,
                       RouteHelper.getCouponsRoute(),
                     ),
+                    _link(
+                      Icons.savings_outlined,
+                      'mil_title'.tr,
+                      RouteHelper.getMileageRoute(),
+                    ),
+                    _link(
+                      Icons.rate_review_outlined,
+                      'rv_mine'.tr,
+                      RouteHelper.getMyReviewsRoute(),
+                    ),
+                    _link(
+                      Icons.question_answer_outlined,
+                      'iq_mine'.tr,
+                      RouteHelper.getInquiriesRoute(),
+                    ),
                   ],
                 ),
               ),
             ],
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            Card(
+              child: _link(
+                Icons.support_agent_outlined,
+                'help_title'.tr,
+                RouteHelper.getSupportRoute(),
+              ),
+            ),
             const SizedBox(height: Dimensions.paddingSizeLarge),
             Text('language'.tr, style: robotoMedium),
             const SizedBox(height: Dimensions.paddingSizeSmall),

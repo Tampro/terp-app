@@ -11,6 +11,7 @@ import 'package:homeplus_express/features/order/domain/models/order_status.dart'
 import 'package:homeplus_express/features/order/widgets/order_status_widget.dart';
 import 'package:homeplus_express/helper/json_helper.dart';
 import 'package:homeplus_express/helper/price_converter_helper.dart';
+import 'package:homeplus_express/helper/route_helper.dart';
 import 'package:homeplus_express/util/dimensions.dart';
 import 'package:homeplus_express/util/material.dart';
 import 'package:homeplus_express/util/styles.dart';
@@ -86,6 +87,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final muted = TextStyle(color: scheme.onSurfaceVariant);
     final deliveryKey = OrderStatus.deliveryKey(o.deliveryStatus);
     final adjusted = JsonHelper.toNum(o.adjustedAmount) ?? 0;
+    // C-12 / C-13: returns, exchanges and reviews are for delivered orders only (the backend checks the window).
+    final delivered = o.deliveryStatus == OrderStatus.delivered;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
@@ -143,6 +146,23 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ],
                     ),
                   ),
+                if (delivered)
+                  for (final l in o.lines)
+                    if (l.itemId != null && l.quantity > l.cancelledQuantity)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          icon: const Icon(Icons.rate_review_outlined),
+                          label: Text('${'rv_write'.tr} · ${l.name ?? ''}'),
+                          onPressed: () => Get.toNamed(
+                            RouteHelper.getReviewWriteRoute(
+                              orderNo: o.orderNo ?? widget.orderNo,
+                              itemId: l.itemId,
+                              itemName: l.name,
+                            ),
+                          ),
+                        ),
+                      ),
               ],
             ),
           ),
@@ -264,6 +284,26 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           )
         else if (o.status == OrderStatus.paid)
           Text('ord_paid_no_cancel'.tr, style: muted),
+        if (delivered) ...[
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          CustomButtonWidget(
+            buttonText: 'as_my_requests'.tr,
+            outlined: true,
+            icon: Icons.assignment_return_outlined,
+            onPressed: () =>
+                Get.toNamed(RouteHelper.getAftersaleRoute(widget.orderNo)),
+          ),
+        ],
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        CustomButtonWidget(
+          buttonText: 'iq_ask_about_order'.tr,
+          outlined: true,
+          onPressed: () => Get.toNamed(
+            RouteHelper.getInquiryAskRoute(
+              orderNo: o.orderNo ?? widget.orderNo,
+            ),
+          ),
+        ),
         const SizedBox(height: Dimensions.paddingSizeLarge),
       ],
     );

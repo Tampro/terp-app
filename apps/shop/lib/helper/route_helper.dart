@@ -1,4 +1,18 @@
 import 'package:get/get.dart';
+import 'package:homeplus_express/features/aftersale/domain/models/aftersale_model.dart';
+import 'package:homeplus_express/features/aftersale/screens/aftersale_request_screen.dart';
+import 'package:homeplus_express/features/aftersale/screens/aftersale_screen.dart';
+import 'package:homeplus_express/features/inquiry/domain/models/inquiry_model.dart';
+import 'package:homeplus_express/features/inquiry/screens/inquiry_ask_screen.dart';
+import 'package:homeplus_express/features/inquiry/screens/inquiry_detail_screen.dart';
+import 'package:homeplus_express/features/inquiry/screens/inquiry_list_screen.dart';
+import 'package:homeplus_express/features/inquiry/screens/item_questions_screen.dart';
+import 'package:homeplus_express/features/loyalty/screens/mileage_screen.dart';
+import 'package:homeplus_express/features/review/screens/item_reviews_screen.dart';
+import 'package:homeplus_express/features/review/screens/my_reviews_screen.dart';
+import 'package:homeplus_express/features/review/screens/review_write_screen.dart';
+import 'package:homeplus_express/features/support/screens/support_page_screen.dart';
+import 'package:homeplus_express/features/support/screens/support_screen.dart';
 import 'package:homeplus_express/features/address/screens/address_form_screen.dart';
 import 'package:homeplus_express/features/address/screens/address_screen.dart';
 import 'package:homeplus_express/features/checkout/screens/checkout_screen.dart';
@@ -32,6 +46,18 @@ class RouteHelper {
   static const String orderDetail = '/order';
   static const String coupons = '/coupons';
   static const String couponClaim = '/coupons/claim';
+  static const String mileage = '/mileage';
+  static const String aftersale = '/aftersale';
+  static const String aftersaleRequest = '/aftersale/request';
+  static const String myReviews = '/reviews';
+  static const String reviewWrite = '/reviews/write';
+  static const String itemReviews = '/item/reviews';
+  static const String inquiries = '/inquiries';
+  static const String inquiryAsk = '/inquiries/ask';
+  static const String inquiryDetail = '/inquiry';
+  static const String itemQuestions = '/item/questions';
+  static const String support = '/support';
+  static const String supportPage = '/support/page';
 
   static String getInitialRoute() => initial;
 
@@ -56,6 +82,51 @@ class RouteHelper {
       '$orderDetail?${_query({'no': orderNo})}';
   static String getCouponsRoute() => coupons;
   static String getCouponClaimRoute() => couponClaim;
+  static String getMileageRoute() => mileage;
+  static String getAftersaleRoute(String orderNo) =>
+      '$aftersale?${_query({'no': orderNo})}';
+  static String getAftersaleRequestRoute(String orderNo, AftersaleKind kind) =>
+      '$aftersaleRequest?${_query({'no': orderNo, 'kind': kind.param})}';
+  static String getMyReviewsRoute() => myReviews;
+
+  /// Write ([orderNo] + [itemId]) or edit ([id] + current [rating] / [content]).
+  static String getReviewWriteRoute({
+    String? id,
+    String? orderNo,
+    String? itemId,
+    String? itemName,
+    int? rating,
+    String? content,
+  }) =>
+      '$reviewWrite?${_query({'id': id, 'no': orderNo, 'item': itemId, 'name': itemName, 'rating': rating?.toString(), 'content': content})}';
+  static String getItemReviewsRoute(String itemId) =>
+      '$itemReviews?${_query({'id': itemId})}';
+  static String getInquiriesRoute() => inquiries;
+
+  /// 1:1 by default (optionally about [orderNo]); [InquiryKind.product] needs [storeId] + [itemId].
+  static String getInquiryAskRoute({
+    InquiryKind kind = InquiryKind.oneToOne,
+    String? orderNo,
+    String? storeId,
+    String? itemId,
+    String? itemName,
+  }) =>
+      '$inquiryAsk?${_query({'kind': kind.apiValue, 'no': orderNo, 'store': storeId, 'item': itemId, 'name': itemName})}';
+  static String getInquiryDetailRoute(String id) =>
+      '$inquiryDetail?${_query({'id': id})}';
+  static String getItemQuestionsRoute(
+    String itemId, {
+    String? storeId,
+    String? itemName,
+  }) =>
+      '$itemQuestions?${_query({'id': itemId, 'store': storeId, 'name': itemName})}';
+  static String getSupportRoute() => support;
+  static String getSupportPageRoute(
+    String slug,
+    String pageSlug, {
+    String? title,
+  }) =>
+      '$supportPage?${_query({'slug': slug, 'page': pageSlug, 'title': title})}';
 
   static String _query(Map<String, String?> params) => Uri(
     queryParameters: {
@@ -113,5 +184,72 @@ class RouteHelper {
     ),
     GetPage(name: coupons, page: () => const MyCouponsScreen()),
     GetPage(name: couponClaim, page: () => const CouponClaimScreen()),
+    GetPage(name: mileage, page: () => const MileageScreen()),
+    GetPage(
+      name: aftersale,
+      page: () => AftersaleScreen(
+        key: ValueKey(Get.parameters['no']),
+        orderNo: Get.parameters['no'] ?? '',
+      ),
+    ),
+    GetPage(
+      name: aftersaleRequest,
+      page: () => AftersaleRequestScreen(
+        orderNo: Get.parameters['no'] ?? '',
+        kind: AftersaleKind.fromParam(Get.parameters['kind']),
+      ),
+    ),
+    GetPage(name: myReviews, page: () => const MyReviewsScreen()),
+    GetPage(
+      name: reviewWrite,
+      page: () => ReviewWriteScreen(
+        id: Get.parameters['id'],
+        orderNo: Get.parameters['no'],
+        itemId: Get.parameters['item'],
+        itemName: Get.parameters['name'],
+        rating: int.tryParse(Get.parameters['rating'] ?? '') ?? 0,
+        content: Get.parameters['content'] ?? '',
+      ),
+    ),
+    GetPage(
+      name: itemReviews,
+      page: () => ItemReviewsScreen(itemId: Get.parameters['id'] ?? ''),
+    ),
+    GetPage(name: inquiries, page: () => const InquiryListScreen()),
+    GetPage(
+      name: inquiryAsk,
+      page: () => InquiryAskScreen(
+        kind:
+            InquiryKind.fromApi(Get.parameters['kind']) ?? InquiryKind.oneToOne,
+        orderNo: Get.parameters['no'],
+        storeId: Get.parameters['store'],
+        itemId: Get.parameters['item'],
+        itemName: Get.parameters['name'],
+      ),
+    ),
+    GetPage(
+      name: inquiryDetail,
+      page: () => InquiryDetailScreen(
+        key: ValueKey(Get.parameters['id']),
+        inquiryId: Get.parameters['id'] ?? '',
+      ),
+    ),
+    GetPage(
+      name: itemQuestions,
+      page: () => ItemQuestionsScreen(
+        itemId: Get.parameters['id'] ?? '',
+        storeId: Get.parameters['store'],
+        itemName: Get.parameters['name'],
+      ),
+    ),
+    GetPage(name: support, page: () => const SupportScreen()),
+    GetPage(
+      name: supportPage,
+      page: () => SupportPageScreen(
+        slug: Get.parameters['slug'] ?? '',
+        pageSlug: Get.parameters['page'] ?? '',
+        title: Get.parameters['title'],
+      ),
+    ),
   ];
 }

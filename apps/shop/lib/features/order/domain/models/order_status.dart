@@ -3,6 +3,7 @@ class OrderStatus {
   static const String pendingPayment = 'PENDING_PAYMENT';
   static const String paid = 'PAID';
   static const String paymentFailed = 'PAYMENT_FAILED';
+  static const String delivered = 'DELIVERED';
 
   static const List<String> orderStatuses = [
     'PENDING_PAYMENT',

@@ -17,9 +17,8 @@ import 'package:homeplus_express/util/dimensions.dart';
 import 'package:homeplus_express/util/material.dart';
 import 'package:homeplus_express/util/styles.dart';
 
-/// C-11 order detail + C-10 payment entry. Card payment = Smartro: the backend prepares it, but the mobile page / return
-/// flow is backend gap AP-03, so the screen says payment on the phone is not available yet. Debug builds get the
-/// sandbox approve / decline buttons (the backend's sandbox flag decides too). Cancel only before payment.
+/// C-11 order detail + C-10 payment entry. Card payment = Smartro pay page in a WebView ([OrderController.pay]).
+/// Debug builds also get the sandbox approve / decline buttons (the backend's sandbox flag decides too).
 class OrderDetailScreen extends StatefulWidget {
   final String orderNo;
   const OrderDetailScreen({super.key, required this.orderNo});
@@ -261,25 +260,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             icon: Icons.credit_card,
             onPressed: () => c.pay(widget.orderNo),
           ),
-          if (c.payNotReady)
-            Card(
-              color: scheme.tertiaryContainer,
-              child: Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                child: Row(
-                  children: [
-                    Icon(Icons.info_outline, color: scheme.onTertiaryContainer),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    Expanded(
-                      child: Text(
-                        'ord_pay_not_ready'.tr,
-                        style: TextStyle(color: scheme.onTertiaryContainer),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           if (kDebugMode)
             Card(
               child: Padding(

@@ -4,7 +4,7 @@ import 'package:homeplus_express/features/preferences/domain/models/preferences_
 import 'package:homeplus_express/helper/json_helper.dart';
 
 /// `MyPageDtos.ShelfDto`: live shelf data at the asked store. [onSale] false (and the rest null) when the store does
-/// not sell the item now. The backend sends an image id, not a signed URL, so lists show no picture.
+/// not sell the item now. [mainImageUrl] is a signed media link (terp-be #230) that expires; lists reload it.
 class ShelfModel {
   final bool onSale;
   final String? name;
@@ -13,6 +13,7 @@ class ShelfModel {
   final Object? salePrice;
   final bool soldOut;
   final String? mainImageId;
+  final String? mainImageUrl;
 
   const ShelfModel({
     this.onSale = false,
@@ -20,6 +21,7 @@ class ShelfModel {
     this.salePrice,
     this.soldOut = false,
     this.mainImageId,
+    this.mainImageUrl,
   });
 
   factory ShelfModel.fromJson(Map<String, dynamic> json) => ShelfModel(
@@ -28,6 +30,7 @@ class ShelfModel {
     salePrice: json['salePrice'],
     soldOut: json['soldOut'] == true,
     mainImageId: JsonHelper.toStr(json['mainImageId']),
+    mainImageUrl: JsonHelper.toStr(json['mainImageUrl']),
   );
 
   static ShelfModel? maybe(Object? raw) {
@@ -44,6 +47,7 @@ class ShelfModel {
     name: name ?? fallbackName,
     salePrice: salePrice,
     soldOut: !buyable,
+    mainImageUrl: mainImageUrl,
   );
 }
 

@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:homeplus_express/common/widgets/custom_image_widget.dart';
 import 'package:homeplus_express/common/widgets/custom_snackbar_widget.dart';
 import 'package:homeplus_express/features/cart/controllers/cart_controller.dart';
 import 'package:homeplus_express/features/mypage/domain/models/mypage_model.dart';
@@ -10,7 +11,7 @@ import 'package:homeplus_express/util/styles.dart';
 
 /// One wishlist / frequently-bought row at the selected store: name, price or sold-out / not-on-sale state, [details]
 /// lines, add to cart (through [CartController], so paused stores and maintenance block it) and an optional [trailing]
-/// action. The shelf has an image id, not a signed URL, so there is no picture.
+/// action, with the shelf picture on the left.
 class ShelfItemTileWidget extends StatefulWidget {
   final String storeId;
   final String itemId;
@@ -73,6 +74,17 @@ class _ShelfItemTileWidgetState extends State<ShelfItemTileWidget> {
           padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
           child: Row(
             children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+                child: SizedBox.square(
+                  dimension: 64,
+                  child: CustomImageWidget(
+                    image: shelf?.mainImageUrl,
+                    semanticLabel: name,
+                  ),
+                ),
+              ),
+              const SizedBox(width: Dimensions.paddingSizeSmall),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

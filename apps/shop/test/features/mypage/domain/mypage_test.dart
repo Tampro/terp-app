@@ -18,6 +18,8 @@ const _wishPage = {
         'salePrice': 2980.00,
         'soldOut': false,
         'mainImageId': '7',
+        'mainImageUrl': 'https://media.example.invalid/7?sig=x',
+        'mainImageExpiresAt': 1767225600000,
       },
     },
     {
@@ -194,6 +196,12 @@ void main() {
       final item = onSale.shelf!.toItem('12');
       expect(item.itemId, '12');
       expect(item.salePrice, 2980.00);
+      expect(
+        onSale.shelf!.mainImageUrl,
+        'https://media.example.invalid/7?sig=x',
+      );
+      expect(item.mainImageUrl, onSale.shelf!.mainImageUrl);
+      expect(page.content[1].shelf!.mainImageUrl, isNull);
       expect(item.soldOut, isFalse);
 
       expect(page.content[1].shelf!.soldOut, isTrue);

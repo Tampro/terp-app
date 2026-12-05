@@ -12,4 +12,7 @@ abstract class AuthRepositoryInterface {
 
   Future<ApiResult<MemberModel>> getMember();
   Future<ApiResult<MemberModel>> join(JoinBody body);
+
+  /// Interim 19+ stub (MEM_009 when switched off); the real identity check replaces it later.
+  Future<ApiResult<MemberModel>> verifyAge();
 }

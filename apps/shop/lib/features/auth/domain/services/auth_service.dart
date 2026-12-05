@@ -62,6 +62,9 @@ class AuthService implements AuthServiceInterface {
       );
 
   @override
+  Future<ApiResult<MemberModel>> verifyAge() => authRepository.verifyAge();
+
+  @override
   Future<void> logout() async {
     final idToken = (await authRepository.getTokens())?.idToken;
     await authRepository.saveTokens(null);

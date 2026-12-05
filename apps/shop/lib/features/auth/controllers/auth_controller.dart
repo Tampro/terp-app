@@ -4,6 +4,7 @@ import 'package:homeplus_express/common/widgets/custom_snackbar_widget.dart';
 import 'package:homeplus_express/features/auth/domain/models/auth_state.dart';
 import 'package:homeplus_express/features/auth/domain/services/auth_service_interface.dart';
 import 'package:homeplus_express/helper/route_helper.dart';
+import 'package:homeplus_express/util/material.dart';
 
 class AuthController extends GetxController {
   final AuthServiceInterface authService;
@@ -52,6 +53,54 @@ class AuthController extends GetxController {
     }
     _setLoading(false);
     return result.isSuccess;
+  }
+
+  bool get isAgeVerified => state.member?.ageVerified == true;
+
+  /// Guest → login; logged in but not a member → join screen. Returns true when already a member.
+  bool requireMember() {
+    if (isMember) return true;
+    if (isLoggedIn) {
+      Get.toNamed(RouteHelper.getJoinRoute());
+    } else {
+      login();
+    }
+    return false;
+  }
+
+  /// 19+ (FR-COM-003, same as the old app): asks, then calls the interim stub endpoint. Returns true when verified.
+  /// [force]: the backend refused (ORD_029) although the cached member says verified.
+  Future<bool> askAgeVerification({String? message, bool force = false}) async {
+    if (isAgeVerified && !force) return true;
+    final ok = await Get.dialog<bool>(
+      AlertDialog(
+        title: Text('age_title'.tr),
+        content: Text(message ?? 'item_19_required'.tr),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: Text('common_cancel'.tr),
+          ),
+          FilledButton(
+            onPressed: () => Get.back(result: true),
+            child: Text('age_verify'.tr),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return false;
+    final result = await authService.verifyAge();
+    if (!result.isSuccess) {
+      ApiChecker.checkApi(result);
+      return false;
+    }
+    state = AuthState(
+      AuthStatus.member,
+      member: result.data,
+      displayName: state.displayName,
+    );
+    update();
+    return true;
   }
 
   Future<void> logout() async {

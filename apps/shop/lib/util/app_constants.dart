@@ -65,6 +65,46 @@ class AppConstants {
   /// List page size of every paged call.
   static const int pageSize = 20;
 
+  static String _store(String storeId) =>
+      '/stores/${Uri.encodeComponent(storeId)}';
+
+  // Member (C-03 / C-04)
+  static String get ageVerification => me('/age-verification');
+  static String get addresses => me('/addresses');
+  static String address(String id) =>
+      me('/addresses/${Uri.encodeComponent(id)}');
+  static String addressDefault(String id) => '${address(id)}/default';
+
+  // Cart (C-08)
+  static String cart(String storeId) => shop('${_store(storeId)}/cart');
+  static String cartItem(String storeId, String itemId) =>
+      '${cart(storeId)}/items/${Uri.encodeComponent(itemId)}';
+  static String cartBag(String storeId) => '${cart(storeId)}/bag';
+  static String plusOne(String storeId) => shop('${_store(storeId)}/plus-one');
+
+  // Orders and payment (C-09 / C-10 / C-11)
+  static String placeOrder(String storeId) => shop('${_store(storeId)}/orders');
+  static String get orders => shop('/orders');
+  static String order(String orderNo) =>
+      shop('/orders/${Uri.encodeComponent(orderNo)}');
+  static String orderCancel(String orderNo) => '${order(orderNo)}/cancel';
+  static String orderPayments(String orderNo) => '${order(orderNo)}/payments';
+
+  /// Sandbox payment (development backends only; 404 in production).
+  static String orderSandboxPay(String orderNo) => '${order(orderNo)}/pay';
+  static String get mileage => shop('/mileage');
+
+  // Coupon wallet (C-14)
+  static String get claimableCoupons => shop('/coupons');
+  static String claimCoupon(String couponId) =>
+      me('/coupons/${Uri.encodeComponent(couponId)}/claim');
+  static String get redeemCoupon => me('/coupons/redeem');
+  static String get myCoupons => me('/coupons');
+
+  /// The wallet endpoints refuse pages over 100.
+  static const int walletPageSize = 20;
+  static const int walletMaxPageSize = 100;
+
   /// App link of an item (share). TODO(assumption): https universal links need the G-10 host.
   static String itemAppLink(String itemId) =>
       'homeplus-express://item/${Uri.encodeComponent(itemId)}';

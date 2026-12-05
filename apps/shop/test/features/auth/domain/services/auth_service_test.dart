@@ -30,6 +30,10 @@ class _FakeRepo implements AuthRepositoryInterface {
     joined = body;
     return const ApiResult(statusCode: 200, data: MemberModel());
   }
+
+  @override
+  Future<ApiResult<MemberModel>> verifyAge() async =>
+      const ApiResult(statusCode: 200, data: MemberModel(ageVerified: true));
 }
 
 void main() {

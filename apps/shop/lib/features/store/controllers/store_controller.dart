@@ -51,6 +51,5 @@ class StoreController extends GetxController {
     return false;
   }
 
-  // TODO(addresses, next batch): list the member's saved addresses with their `servingStore` and select one with
-  // selectStore(SelectedStoreModel(id: …, name: …, orderableNow: …, opensAt: …, source: 'address')).
+  // Saved addresses select their `servingStore` through AddressController.chooseForShopping → selectStore(source: 'address').
 }

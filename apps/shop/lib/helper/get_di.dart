@@ -9,7 +9,27 @@ import 'package:homeplus_express/features/auth/domain/repositories/auth_reposito
 import 'package:homeplus_express/features/auth/domain/repositories/auth_repository_interface.dart';
 import 'package:homeplus_express/features/auth/domain/services/auth_service.dart';
 import 'package:homeplus_express/features/auth/domain/services/auth_service_interface.dart';
+import 'package:homeplus_express/features/address/controllers/address_controller.dart';
+import 'package:homeplus_express/features/address/domain/repositories/address_repository.dart';
+import 'package:homeplus_express/features/address/domain/repositories/address_repository_interface.dart';
+import 'package:homeplus_express/features/address/domain/services/address_service.dart';
+import 'package:homeplus_express/features/address/domain/services/address_service_interface.dart';
 import 'package:homeplus_express/features/cart/controllers/cart_controller.dart';
+import 'package:homeplus_express/features/cart/domain/repositories/cart_repository.dart';
+import 'package:homeplus_express/features/cart/domain/repositories/cart_repository_interface.dart';
+import 'package:homeplus_express/features/cart/domain/services/cart_service.dart';
+import 'package:homeplus_express/features/cart/domain/services/cart_service_interface.dart';
+import 'package:homeplus_express/features/checkout/controllers/checkout_controller.dart';
+import 'package:homeplus_express/features/coupon/controllers/coupon_controller.dart';
+import 'package:homeplus_express/features/coupon/domain/repositories/coupon_repository.dart';
+import 'package:homeplus_express/features/coupon/domain/repositories/coupon_repository_interface.dart';
+import 'package:homeplus_express/features/coupon/domain/services/coupon_service.dart';
+import 'package:homeplus_express/features/coupon/domain/services/coupon_service_interface.dart';
+import 'package:homeplus_express/features/order/controllers/order_controller.dart';
+import 'package:homeplus_express/features/order/domain/repositories/order_repository.dart';
+import 'package:homeplus_express/features/order/domain/repositories/order_repository_interface.dart';
+import 'package:homeplus_express/features/order/domain/services/order_service.dart';
+import 'package:homeplus_express/features/order/domain/services/order_service_interface.dart';
 import 'package:homeplus_express/features/item/controllers/item_controller.dart';
 import 'package:homeplus_express/features/item/domain/repositories/item_repository.dart';
 import 'package:homeplus_express/features/item/domain/repositories/item_repository_interface.dart';
@@ -187,8 +207,75 @@ Future<Map<String, Map<String, String>>> init() async {
     fenix: true,
   );
 
-  // Cart: placeholder until the cart batch (keeps the addToCart API).
-  Get.lazyPut(() => CartController(), fenix: true);
+  // Address (needs the store: choosing an address selects its serving store)
+  Get.lazyPut<AddressRepositoryInterface>(
+    () => AddressRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<AddressServiceInterface>(
+    () => AddressService(
+      addressRepository: Get.find(),
+      locationProvider: const GeolocatorLocationProvider(),
+    ),
+    fenix: true,
+  );
+  // Kept for the app's life: the store screen, checkout and the address screens share its list.
+  Get.put(
+    AddressController(addressService: Get.find(), storeController: Get.find()),
+    permanent: true,
+  );
+
+  // Cart
+  Get.lazyPut<CartRepositoryInterface>(
+    () => CartRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<CartServiceInterface>(
+    () => CartService(cartRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(
+    () => CartController(
+      cartService: Get.find(),
+      storeController: Get.find(),
+      authController: Get.find(),
+    ),
+    fenix: true,
+  );
+
+  // Order
+  Get.lazyPut<OrderRepositoryInterface>(
+    () => OrderRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<OrderServiceInterface>(
+    () => OrderService(orderRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(() => OrderController(orderService: Get.find()), fenix: true);
+
+  // Checkout (cart preview + order)
+  Get.lazyPut(
+    () => CheckoutController(
+      cartService: Get.find(),
+      orderService: Get.find(),
+      storeController: Get.find(),
+      addressController: Get.find(),
+      authController: Get.find(),
+    ),
+    fenix: true,
+  );
+
+  // Coupon wallet
+  Get.lazyPut<CouponRepositoryInterface>(
+    () => CouponRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<CouponServiceInterface>(
+    () => CouponService(couponRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(() => CouponController(couponService: Get.find()), fenix: true);
 
   return Messages.load();
 }

@@ -1,10 +1,15 @@
 import 'package:get/get.dart';
+import 'package:homeplus_express/features/address/controllers/address_controller.dart';
+import 'package:homeplus_express/features/address/widgets/address_card_widget.dart';
+import 'package:homeplus_express/features/auth/controllers/auth_controller.dart';
+import 'package:homeplus_express/helper/route_helper.dart';
 import 'package:homeplus_express/features/store/controllers/store_controller.dart';
 import 'package:homeplus_express/util/dimensions.dart';
 import 'package:homeplus_express/util/material.dart';
 import 'package:homeplus_express/util/styles.dart';
 
-/// C-04 choose the delivering store: the phone's location once → `/resolve`. There is no store list endpoint.
+/// C-04 choose the delivering store: the phone's location once → `/resolve`, or a saved address (members) → the store
+/// serving it. There is no store list endpoint.
 class StoreScreen extends StatelessWidget {
   const StoreScreen({super.key});
 
@@ -69,10 +74,59 @@ class StoreScreen extends StatelessWidget {
                   style: TextStyle(color: scheme.error),
                 ),
               ),
-            // TODO(addresses, next batch): saved addresses with their serving store (StoreController hook).
+            const _SavedAddresses(),
           ],
         );
       },
     ),
+  );
+}
+
+/// Members: their saved addresses; tapping one shops from the store that serves it.
+class _SavedAddresses extends StatelessWidget {
+  const _SavedAddresses();
+
+  @override
+  Widget build(BuildContext context) => GetBuilder<AuthController>(
+    builder: (auth) {
+      if (!auth.isMember) return const SizedBox.shrink();
+      return GetBuilder<AddressController>(
+        initState: (_) => Get.find<AddressController>().getAddresses(),
+        builder: (c) {
+          final list = c.addresses ?? const [];
+          final selectedId = Get.find<StoreController>().storeId;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+              Text('store_addresses'.tr, style: robotoBold),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              if (c.isLoading && c.addresses == null)
+                const Center(child: CircularProgressIndicator()),
+              for (final a in list)
+                AddressCardWidget(
+                  address: a,
+                  selected:
+                      a.servingStore?.id != null &&
+                      a.servingStore?.id == selectedId,
+                  onTap: () async {
+                    if (await c.chooseForShopping(a) && context.mounted) {
+                      Get.back();
+                    }
+                  },
+                ),
+              TextButton.icon(
+                onPressed: () async {
+                  await Get.toNamed(RouteHelper.getAddressFormRoute());
+                  await c.getAddresses();
+                },
+                icon: const Icon(Icons.add_location_alt_outlined),
+                label: Text('addr_add'.tr),
+              ),
+            ],
+          );
+        },
+      );
+    },
   );
 }

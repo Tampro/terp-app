@@ -62,8 +62,9 @@ class GeolocatorLocationProvider implements LocationProviderInterface {
       Position? position;
       try {
         position = await Geolocator.getCurrentPosition(
+          // Store resolution needs ~100 m; `high` triggers Google's accuracy dialog.
           locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
+            accuracy: LocationAccuracy.medium,
             timeLimit: Duration(seconds: 20),
           ),
         );

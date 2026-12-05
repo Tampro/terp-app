@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:homeplus_express/common/widgets/custom_button_widget.dart';
+import 'package:homeplus_express/features/account/widgets/mileage_balance_widget.dart';
 import 'package:homeplus_express/features/auth/controllers/auth_controller.dart';
 import 'package:homeplus_express/features/auth/domain/models/auth_state.dart';
 import 'package:homeplus_express/features/language/widgets/language_switch_widget.dart';
@@ -55,6 +56,31 @@ class AccountScreen extends StatelessWidget {
                 ),
               ],
             ],
+            if (auth.isMember) ...[
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+              const MileageBalanceWidget(),
+              Card(
+                child: Column(
+                  children: [
+                    _link(
+                      Icons.receipt_long_outlined,
+                      'ord_title'.tr,
+                      RouteHelper.getOrdersRoute(),
+                    ),
+                    _link(
+                      Icons.location_on_outlined,
+                      'addr_title'.tr,
+                      RouteHelper.getAddressesRoute(),
+                    ),
+                    _link(
+                      Icons.local_offer_outlined,
+                      'coupon_wallet'.tr,
+                      RouteHelper.getCouponsRoute(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: Dimensions.paddingSizeLarge),
             Text('language'.tr, style: robotoMedium),
             const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -71,5 +97,12 @@ class AccountScreen extends StatelessWidget {
         );
       },
     ),
+  );
+
+  Widget _link(IconData icon, String title, String route) => ListTile(
+    leading: Icon(icon),
+    title: Text(title),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: () => Get.toNamed(route),
   );
 }

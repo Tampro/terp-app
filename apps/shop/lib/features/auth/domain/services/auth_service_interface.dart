@@ -10,5 +10,6 @@ abstract class AuthServiceInterface {
   Future<AuthState?> login();
   Future<ApiResult<MemberModel>> join({required bool marketingAgreed});
   Future<void> logout();
+  Future<ApiResult<MemberModel>> verifyAge();
   Future<String?> displayName();
 }

@@ -128,7 +128,7 @@
   "ord_cancel": "주문 취소",
   "ord_cancel_confirm": "@no 주문을 취소할까요?",
   "ord_expires_hint": "미결제 주문은 15분 후 자동 취소됩니다.",
-  "ord_paid_no_cancel": "결제된 주문은 여기서 취소할 수 없습니다. 매장에 문의하세요.",
+  "ord_paid_no_cancel": "배송이 시작되어 직접 취소할 수 없습니다. 매장 또는 고객센터에 문의하세요.",
   "ord_adjusted": "매장 조정 금액: @amount",
   "ord_cancelled_qty": "@n개 제외",
   "code_cpn_007": "유효하지 않은 쿠폰입니다.",
@@ -335,5 +335,7 @@
   "iq_photo_pick_failed": "사진을 가져오지 못했어요. 권한을 확인해 주세요.",
   "iq_edit": "문의 수정",
   "iq_save": "저장",
-  "help_copied": "복사했어요: @value"
+  "help_copied": "복사했어요: @value",
+  "ord_cancel_refund_note": "결제 금액은 결제한 수단으로 환불되며, 사용한 쿠폰과 마일리지는 돌려드립니다.",
+  "ord_cancel_reason_hint": "취소 사유 (선택)"
 }

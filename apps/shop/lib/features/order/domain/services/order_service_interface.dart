@@ -6,7 +6,7 @@ abstract class OrderServiceInterface {
   Future<ApiResult<OrderModel>> place(String storeId, PlaceOrderBody body);
   Future<ApiResult<IPage<OrderModel>>> getList(int page);
   Future<ApiResult<OrderModel>> get(String orderNo);
-  Future<ApiResult<OrderModel>> cancel(String orderNo);
+  Future<ApiResult<OrderModel>> cancel(String orderNo, {String? reason});
   Future<ApiResult<dynamic>> preparePayment(String orderNo);
   Future<ApiResult<OrderModel>> sandboxPay(
     String orderNo, {

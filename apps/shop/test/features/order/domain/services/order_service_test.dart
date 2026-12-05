@@ -38,4 +38,11 @@ void main() {
       isNull,
     );
   });
+
+  test('cancel reason is trimmed, capped at 150 and blank means none', () {
+    expect(OrderService.cancelReason(null), isNull);
+    expect(OrderService.cancelReason('   '), isNull);
+    expect(OrderService.cancelReason('  changed my mind '), 'changed my mind');
+    expect(OrderService.cancelReason('x' * 200)!.length, 150);
+  });
 }

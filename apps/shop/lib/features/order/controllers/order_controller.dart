@@ -59,8 +59,8 @@ class OrderController extends GetxController {
         await getOrder(orderNo, reset: false);
       });
 
-  Future<void> cancel(String orderNo) => _act(() async {
-    final result = await orderService.cancel(orderNo);
+  Future<void> cancel(String orderNo, {String? reason}) => _act(() async {
+    final result = await orderService.cancel(orderNo, reason: reason);
     if (result.isSuccess) {
       order = result.data;
     } else {

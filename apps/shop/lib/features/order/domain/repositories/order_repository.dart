@@ -33,11 +33,12 @@ class OrderRepository implements OrderRepositoryInterface {
       apiClient.getData(AppConstants.order(orderNo), parse: _order);
 
   @override
-  Future<ApiResult<OrderModel>> cancel(String orderNo) => apiClient.postData(
-    AppConstants.orderCancel(orderNo),
-    null,
-    parse: _order,
-  );
+  Future<ApiResult<OrderModel>> cancel(String orderNo, {String? reason}) =>
+      apiClient.postData(
+        AppConstants.orderCancel(orderNo),
+        reason == null ? null : {'reason': reason},
+        parse: _order,
+      );
 
   @override
   Future<ApiResult<dynamic>> preparePayment(String orderNo) => apiClient

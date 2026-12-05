@@ -31,9 +31,19 @@ class OrderStatus {
       ? 'delivery_status_${status!.toLowerCase()}'
       : null;
 
-  /// The customer can cancel only before payment (ORD_017 otherwise). A paid order's self-cancel is AP-05.
-  static bool canCancel(String? status) =>
-      status == pendingPayment || status == paymentFailed;
+  static const String ready = 'READY';
+  static const int cancelReasonMax = 150;
+
+  /// The customer can cancel before payment, and a paid order while its delivery is still READY or not created
+  /// yet (AP-05, refunded). Once a rider is assigned the backend answers ORD_031: only the store / CS can cancel.
+  static bool canCancel(String? status, {String? deliveryStatus}) =>
+      status == pendingPayment ||
+      status == paymentFailed ||
+      isRefundCancel(status, deliveryStatus: deliveryStatus);
+
+  /// Cancelling now refunds the payment.
+  static bool isRefundCancel(String? status, {String? deliveryStatus}) =>
+      status == paid && (deliveryStatus == null || deliveryStatus == ready);
 
   static bool canPay(String? status) => status == pendingPayment;
 }

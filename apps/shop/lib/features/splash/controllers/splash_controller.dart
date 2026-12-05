@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:homeplus_express/features/app_version/controllers/app_version_controller.dart';
+import 'package:homeplus_express/features/app_version/domain/models/app_version_model.dart';
 import 'package:homeplus_express/features/auth/controllers/auth_controller.dart';
 import 'package:homeplus_express/features/language/controllers/language_controller.dart';
 import 'package:homeplus_express/features/splash/domain/models/public_settings_model.dart';
@@ -12,14 +14,22 @@ class SplashController extends GetxController {
 
   PublicSettingsModel? settings;
 
-  /// Settings (brand, default language) → restore the session → dashboard. Never blocks on a backend failure.
+  /// Settings (brand, default language) → version check (AP-06) → restore the session → dashboard.
+  /// Only a REQUIRED update stops here; a backend failure never blocks the app.
   Future<void> init() async {
     settings = await splashService.getPublicSettings();
     Get.find<ThemeController>().applyBrand(settings?.themeColor);
     // The backend `system.defaultLanguage` is the ERP staff default, not the
     // shop's: the app keeps the saved choice or falls back to ko (AQ-07).
     await Get.find<LanguageController>().applyDefault(null);
+    final versions = Get.find<AppVersionController>();
+    final policy = await versions.check();
+    if (policy?.update == AppUpdate.required) {
+      Get.offAllNamed(RouteHelper.getUpdateRequiredRoute());
+      return;
+    }
     await Get.find<AuthController>().restore();
     Get.offAllNamed(RouteHelper.getDashboardRoute());
+    if (policy != null) await versions.offerOptional(policy);
   }
 }

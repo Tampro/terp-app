@@ -32,6 +32,13 @@ class AppConstants {
   static const String termsVersion = '2026-11';
   static const String privacyVersion = '2026-11';
 
+  /// Marketing-consent terms version sent with preference changes (AP-04).
+  /// TODO(assumption): no separate marketing terms version exists yet; the join form's terms version is used.
+  static const String marketingVersion = termsVersion;
+
+  /// App key of the version policy (AP-06), as registered in the back office.
+  static const String appId = 'homeplus-express';
+
   // ------------------------------------------------------------------ paths
   static String _slug() => Uri.encodeComponent(shopSlug);
 
@@ -147,6 +154,14 @@ class AppConstants {
   // Customer centre (C-19): the company's public support portal, no token. The slug is the home's `supportSlug`.
   static String support(String slug, [String path = '']) =>
       '/v1/public/support/${Uri.encodeComponent(slug)}$path';
+  // App version policy (AP-06): public, no token
+  static String appVersionPolicy(String appId) =>
+      pub('/app-versions/${Uri.encodeComponent(appId)}');
+
+  // Notification preferences (AP-04)
+  static String get preferences => me('/preferences');
+  static String get preferencesHistory => me('/preferences/history');
+
   static String supportFaqs(String slug) => support(slug, '/faqs');
   static String supportPage(String slug, String pageSlug) =>
       support(slug, '/pages/${Uri.encodeComponent(pageSlug)}');
@@ -161,6 +176,7 @@ class AppConstants {
   static const String storeKey = 'erp.shop.store';
   static const String recentItemsKey = 'erp.shop.recent';
   static const String recentSearchesKey = 'erp.shop.recent-searches';
+  static const String dismissedVersionKey = 'erp.shop.dismissed-version';
 
   // ------------------------------------------------------------------ languages
   static const String defaultLanguage = 'ko';

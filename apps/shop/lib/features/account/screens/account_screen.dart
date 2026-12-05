@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:homeplus_express/common/widgets/custom_button_widget.dart';
 import 'package:homeplus_express/features/account/widgets/mileage_balance_widget.dart';
+import 'package:homeplus_express/features/app_version/controllers/app_version_controller.dart';
 import 'package:homeplus_express/features/auth/controllers/auth_controller.dart';
 import 'package:homeplus_express/features/auth/domain/models/auth_state.dart';
 import 'package:homeplus_express/features/language/widgets/language_switch_widget.dart';
@@ -99,6 +100,11 @@ class AccountScreen extends StatelessWidget {
                       'iq_mine'.tr,
                       RouteHelper.getInquiriesRoute(),
                     ),
+                    _link(
+                      Icons.notifications_outlined,
+                      'pref_title'.tr,
+                      RouteHelper.getNotificationSettingsRoute(),
+                    ),
                   ],
                 ),
               ),
@@ -123,6 +129,21 @@ class AccountScreen extends StatelessWidget {
                 onPressed: auth.logout,
               ),
             ],
+            const SizedBox(height: Dimensions.paddingSizeLarge),
+            GetBuilder<AppVersionController>(
+              initState: (_) =>
+                  Get.find<AppVersionController>().loadCurrentVersion(),
+              builder: (v) => Text(
+                'ver_app_version'.trParams({
+                  'version': v.currentVersion ?? '-',
+                }),
+                textAlign: TextAlign.center,
+                style: robotoRegular.copyWith(
+                  fontSize: Dimensions.fontSizeSmall,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           ],
         );
       },

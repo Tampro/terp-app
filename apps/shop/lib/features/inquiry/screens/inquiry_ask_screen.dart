@@ -4,6 +4,7 @@ import 'package:homeplus_express/common/widgets/member_gate_widget.dart';
 import 'package:homeplus_express/features/inquiry/controllers/inquiry_controller.dart';
 import 'package:homeplus_express/features/inquiry/domain/models/inquiry_model.dart';
 import 'package:homeplus_express/features/inquiry/domain/services/inquiry_service.dart';
+import 'package:homeplus_express/features/inquiry/widgets/inquiry_photos_widget.dart';
 import 'package:homeplus_express/util/dimensions.dart';
 import 'package:homeplus_express/util/material.dart';
 import 'package:homeplus_express/util/styles.dart';
@@ -43,6 +44,7 @@ class _InquiryAskScreenState extends State<InquiryAskScreen> {
   void initState() {
     super.initState();
     if (widget.orderNo != null) _category = InquiryCategory.order;
+    _controller.pendingPhotos.clear();
   }
 
   @override
@@ -130,6 +132,25 @@ class _InquiryAskScreenState extends State<InquiryAskScreen> {
               title: Text('iq_secret'.tr),
               onChanged: (v) => setState(() => _secret = v),
             ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Text(
+            'iq_photos_hint'.trParams({'max': '${InquiryService.maxPhotos}'}),
+            style: robotoBold,
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          GetBuilder<InquiryController>(
+            builder: (c) => InquiryPhotosWidget(
+              photos: [
+                for (final p in c.pendingPhotos)
+                  InquiryPhotoThumb(bytes: p.bytes, label: p.fileName),
+              ],
+              busy: c.isSubmitting,
+              onAdd: c.pendingPhotos.length < InquiryService.maxPhotos
+                  ? c.addPendingPhoto
+                  : null,
+              onRemove: c.removePendingPhoto,
+            ),
+          ),
           const SizedBox(height: Dimensions.paddingSizeDefault),
           GetBuilder<InquiryController>(
             builder: (c) => CustomButtonWidget(

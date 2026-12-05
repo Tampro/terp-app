@@ -33,6 +33,32 @@ class InquiryRepository implements InquiryRepositoryInterface {
   Future<ApiResult<dynamic>> delete(String id) =>
       apiClient.deleteData(AppConstants.inquiry(id));
 
+  @override
+  Future<ApiResult<InquiryModel>> edit(String id, EditInquiryBody body) =>
+      apiClient.putData(
+        AppConstants.inquiry(id),
+        body.toJson(),
+        parse: _inquiry,
+      );
+
+  @override
+  Future<ApiResult<InquiryModel>> addPhoto(String id, PhotoUpload photo) =>
+      apiClient.postMultipart(
+        AppConstants.inquiryPhotos(id),
+        field: 'file',
+        bytes: photo.bytes,
+        fileName: photo.fileName,
+        contentType: photo.contentType,
+        parse: _inquiry,
+      );
+
+  @override
+  Future<ApiResult<InquiryModel>> deletePhoto(String id, String photoId) =>
+      apiClient.deleteData(
+        AppConstants.inquiryPhoto(id, photoId),
+        parse: _inquiry,
+      );
+
   /// Token sent when there is one, so my own secret questions come back in full.
   @override
   Future<ApiResult<IPage<QuestionModel>>> getItemQuestions(

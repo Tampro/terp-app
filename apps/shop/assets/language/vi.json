@@ -302,5 +302,18 @@
   "iq_cat_delivery": "Giao hàng",
   "iq_cat_claim": "Trả / đổi hàng",
   "iq_cat_product": "Sản phẩm",
-  "iq_cat_other": "Khác"
+  "iq_cat_other": "Khác",
+  "iq_photos_hint": "Ảnh đính kèm (tối đa @max)",
+  "iq_photo_add": "Thêm ảnh",
+  "iq_photo_camera": "Chụp ảnh",
+  "iq_photo_gallery": "Chọn từ thư viện",
+  "iq_photo_remove": "Xoá ảnh",
+  "iq_photo_delete_confirm": "Xoá ảnh này?",
+  "iq_photo_max": "Chỉ đính kèm được tối đa @max ảnh.",
+  "iq_photo_too_big": "Mỗi ảnh tối đa @mb MB.",
+  "iq_photo_invalid": "Chỉ đính kèm được ảnh JPG, PNG, WEBP hoặc GIF.",
+  "iq_photo_pick_failed": "Không lấy được ảnh. Hãy kiểm tra quyền truy cập.",
+  "iq_edit": "Sửa câu hỏi",
+  "iq_save": "Lưu",
+  "help_copied": "Đã sao chép: @value"
 }

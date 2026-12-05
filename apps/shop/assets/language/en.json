@@ -302,5 +302,18 @@
   "iq_cat_delivery": "Delivery",
   "iq_cat_claim": "Return / exchange",
   "iq_cat_product": "Product",
-  "iq_cat_other": "Other"
+  "iq_cat_other": "Other",
+  "iq_photos_hint": "Photos (up to @max)",
+  "iq_photo_add": "Add photo",
+  "iq_photo_camera": "Take a photo",
+  "iq_photo_gallery": "Choose from gallery",
+  "iq_photo_remove": "Remove photo",
+  "iq_photo_delete_confirm": "Delete this photo?",
+  "iq_photo_max": "You can attach up to @max photos.",
+  "iq_photo_too_big": "A photo can be at most @mb MB.",
+  "iq_photo_invalid": "Only JPG, PNG, WEBP or GIF images can be attached.",
+  "iq_photo_pick_failed": "Could not get the photo. Check the permission.",
+  "iq_edit": "Edit question",
+  "iq_save": "Save",
+  "help_copied": "Copied: @value"
 }

@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:homeplus_express/common/widgets/custom_snackbar_widget.dart';
 import 'package:homeplus_express/common/widgets/custom_button_widget.dart';
 import 'package:homeplus_express/common/widgets/custom_loader_widget.dart';
 import 'package:homeplus_express/common/widgets/paginated_list_widget.dart';
@@ -10,6 +12,7 @@ import 'package:homeplus_express/helper/route_helper.dart';
 import 'package:homeplus_express/util/dimensions.dart';
 import 'package:homeplus_express/util/material.dart';
 import 'package:homeplus_express/util/styles.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// C-19 customer centre (no login): contact and answer time, FAQ with keyword search and paging, the portal's pages.
 /// Without a portal the customer is sent to the 1:1 question.
@@ -35,6 +38,22 @@ class _SupportScreenState extends State<SupportScreen> {
   void dispose() {
     _search.dispose();
     super.dispose();
+  }
+
+  /// Opens the dialler / mail app; without one (or when it refuses) the value is copied instead.
+  Future<void> _contact(Uri uri, String value) async {
+    var opened = false;
+    try {
+      opened = await launchUrl(uri);
+    } catch (_) {
+      opened = false;
+    }
+    if (opened) return;
+    await Clipboard.setData(ClipboardData(text: value));
+    showCustomSnackBar(
+      'help_copied'.trParams({'value': value}),
+      isError: false,
+    );
   }
 
   @override
@@ -112,7 +131,15 @@ class _SupportScreenState extends State<SupportScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.phone_outlined),
-              title: SelectableText(p.phone!),
+              title: Text(p.phone!),
+              trailing: const Icon(Icons.call),
+              onTap: () => _contact(
+                Uri(
+                  scheme: 'tel',
+                  path: p.phone!.replaceAll(RegExp(r'[^0-9+]'), ''),
+                ),
+                p.phone!,
+              ),
               subtitle: p.openingHours != null && p.closingHours != null
                   ? Text('${p.openingHours} – ${p.closingHours}')
                   : null,
@@ -121,7 +148,10 @@ class _SupportScreenState extends State<SupportScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.mail_outline),
-              title: SelectableText(p.email!),
+              title: Text(p.email!),
+              trailing: const Icon(Icons.send_outlined),
+              onTap: () =>
+                  _contact(Uri(scheme: 'mailto', path: p.email!), p.email!),
             ),
           if (p.pages.isNotEmpty) ...[
             Text('help_pages'.tr, style: robotoBold),

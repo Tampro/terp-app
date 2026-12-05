@@ -121,7 +121,6 @@
   "delivery_status_cancelled": "취소",
   "ord_delivery": "배송: @status",
   "ord_pay": "@amount 결제하기",
-  "ord_pay_not_ready": "앱 카드 결제는 아직 준비 중입니다. 지금은 웹에서 결제해 주세요.",
   "ord_sandbox": "테스트 결제 (개발용)",
   "ord_sandbox_ok": "승인",
   "ord_sandbox_fail": "거절",
@@ -481,5 +480,12 @@
   "rc_bag_fee": "봉투비",
   "rc_total": "결제 금액",
   "rc_adjusted": "상품 제외 조정",
-  "rc_paid_amount": "최종 결제 금액"
+  "rc_paid_amount": "최종 결제 금액",
+  "ord_pay_title": "카드 결제",
+  "ord_pay_unavailable": "지금은 결제할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+  "ord_pay_done": "결제가 완료되었습니다.",
+  "ord_pay_failed": "결제에 실패했습니다. 다시 시도해 주세요.",
+  "ord_pay_expired": "결제 시간이 지났습니다. 다시 결제해 주세요.",
+  "ord_pay_pending": "결제 결과를 확인하고 있습니다. 잠시 후 주문 상태를 확인해 주세요.",
+  "close": "닫기"
 }

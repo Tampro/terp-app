@@ -121,7 +121,6 @@
   "delivery_status_cancelled": "Cancelled",
   "ord_delivery": "Delivery: @status",
   "ord_pay": "Pay @amount",
-  "ord_pay_not_ready": "Card payment in the app is not available yet. Pay on the web for now.",
   "ord_sandbox": "Test payment (development)",
   "ord_sandbox_ok": "Approve",
   "ord_sandbox_fail": "Decline",
@@ -481,5 +480,12 @@
   "rc_bag_fee": "Bag fee",
   "rc_total": "Total",
   "rc_adjusted": "Removed items adjustment",
-  "rc_paid_amount": "Amount paid"
+  "rc_paid_amount": "Amount paid",
+  "ord_pay_title": "Card payment",
+  "ord_pay_unavailable": "Payment is not available right now. Please try again later.",
+  "ord_pay_done": "Payment completed.",
+  "ord_pay_failed": "Payment failed. Please try again.",
+  "ord_pay_expired": "The payment session expired. Please pay again.",
+  "ord_pay_pending": "Checking the payment result. Please check the order status shortly.",
+  "close": "Close"
 }

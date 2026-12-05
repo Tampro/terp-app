@@ -121,7 +121,6 @@
   "delivery_status_cancelled": "Đã huỷ",
   "ord_delivery": "Giao hàng: @status",
   "ord_pay": "Thanh toán @amount",
-  "ord_pay_not_ready": "Thanh toán thẻ trong app chưa sẵn sàng. Tạm thời hãy thanh toán trên web.",
   "ord_sandbox": "Thanh toán thử (môi trường phát triển)",
   "ord_sandbox_ok": "Duyệt",
   "ord_sandbox_fail": "Từ chối",
@@ -481,5 +480,12 @@
   "rc_bag_fee": "Phí túi",
   "rc_total": "Tổng cộng",
   "rc_adjusted": "Điều chỉnh sản phẩm bị loại",
-  "rc_paid_amount": "Số tiền đã trả"
+  "rc_paid_amount": "Số tiền đã trả",
+  "ord_pay_title": "Thanh toán thẻ",
+  "ord_pay_unavailable": "Hiện chưa thanh toán được. Vui lòng thử lại sau.",
+  "ord_pay_done": "Đã thanh toán xong.",
+  "ord_pay_failed": "Thanh toán thất bại. Vui lòng thử lại.",
+  "ord_pay_expired": "Phiên thanh toán đã hết hạn. Vui lòng thanh toán lại.",
+  "ord_pay_pending": "Đang kiểm tra kết quả thanh toán. Vui lòng xem lại trạng thái đơn sau ít phút.",
+  "close": "Đóng"
 }

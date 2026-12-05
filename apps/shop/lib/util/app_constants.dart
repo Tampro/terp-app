@@ -20,7 +20,8 @@ class AppConstants {
 
   // ------------------------------------------------------------------ auth
   static const String clientId = 'erp-shop-app';
-  static const String redirectUri = 'homeplus-express://callback';
+  static const String appScheme = 'homeplus-express';
+  static const String redirectUri = '$appScheme://callback';
   static const String realmBase =
       '$keycloakUrl/realms/erp-customer/protocol/openid-connect';
   static const String authorizationEndpoint = '$realmBase/auth';

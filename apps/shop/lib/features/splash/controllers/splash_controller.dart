@@ -1,0 +1,25 @@
+import 'package:get/get.dart';
+import 'package:homeplus_express/features/auth/controllers/auth_controller.dart';
+import 'package:homeplus_express/features/language/controllers/language_controller.dart';
+import 'package:homeplus_express/features/splash/domain/models/public_settings_model.dart';
+import 'package:homeplus_express/features/splash/domain/services/splash_service_interface.dart';
+import 'package:homeplus_express/helper/route_helper.dart';
+import 'package:homeplus_express/theme/theme_controller.dart';
+
+class SplashController extends GetxController {
+  final SplashServiceInterface splashService;
+  SplashController({required this.splashService});
+
+  PublicSettingsModel? settings;
+
+  /// Settings (brand, default language) → restore the session → dashboard. Never blocks on a backend failure.
+  Future<void> init() async {
+    settings = await splashService.getPublicSettings();
+    Get.find<ThemeController>().applyBrand(settings?.themeColor);
+    await Get.find<LanguageController>().applyDefault(
+      settings?.defaultLanguage,
+    );
+    await Get.find<AuthController>().restore();
+    Get.offAllNamed(RouteHelper.getDashboardRoute());
+  }
+}

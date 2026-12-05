@@ -1,0 +1,5 @@
+{
+  "API_URL": "http://10.0.2.2:18080/api",
+  "KEYCLOAK_URL": "http://10.0.2.2:18180",
+  "SHOP_SLUG": "homeplus-express"
+}

@@ -63,3 +63,8 @@ android/
 *.mobileprovision
 # E2E evidence
 e2e-results/
+# Flutter shop app: native projects are source here (not generated)
+!apps/shop/android/
+!apps/shop/ios/
+apps/shop/env/*.json
+!apps/shop/env/dev.example.json

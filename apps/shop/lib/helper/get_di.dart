@@ -10,6 +10,13 @@ import 'package:homeplus_express/features/app_version/domain/repositories/app_ve
 import 'package:homeplus_express/features/app_version/domain/repositories/app_version_repository_interface.dart';
 import 'package:homeplus_express/features/app_version/domain/services/app_version_service.dart';
 import 'package:homeplus_express/features/app_version/domain/services/app_version_service_interface.dart';
+import 'package:homeplus_express/features/mypage/controllers/mypage_controller.dart';
+import 'package:homeplus_express/features/mypage/controllers/restock_controller.dart';
+import 'package:homeplus_express/features/mypage/controllers/wishlist_controller.dart';
+import 'package:homeplus_express/features/mypage/domain/repositories/mypage_repository.dart';
+import 'package:homeplus_express/features/mypage/domain/repositories/mypage_repository_interface.dart';
+import 'package:homeplus_express/features/mypage/domain/services/mypage_service.dart';
+import 'package:homeplus_express/features/mypage/domain/services/mypage_service_interface.dart';
 import 'package:homeplus_express/features/preferences/controllers/preferences_controller.dart';
 import 'package:homeplus_express/features/preferences/domain/repositories/preferences_repository.dart';
 import 'package:homeplus_express/features/preferences/domain/repositories/preferences_repository_interface.dart';
@@ -392,6 +399,38 @@ Future<Map<String, Map<String, String>>> init() async {
   );
   Get.lazyPut(
     () => PreferencesController(preferencesService: Get.find()),
+    fenix: true,
+  );
+
+  // My page (P9): wishlist, frequently bought, restock alerts, referral, receipt; privacy history (G-12)
+  Get.lazyPut<MyPageRepositoryInterface>(
+    () => MyPageRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<MyPageServiceInterface>(
+    () => MyPageService(myPageRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(
+    () => WishlistController(
+      myPageService: Get.find(),
+      authController: Get.find(),
+      storeController: Get.find(),
+    ),
+    fenix: true,
+  );
+  Get.lazyPut(
+    () => RestockController(
+      myPageService: Get.find(),
+      authController: Get.find(),
+    ),
+    fenix: true,
+  );
+  Get.lazyPut(
+    () => MyPageController(
+      myPageService: Get.find(),
+      storeController: Get.find(),
+    ),
     fenix: true,
   );
 

@@ -338,6 +338,17 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           )
         else if (o.status == OrderStatus.paid)
           Text('ord_paid_no_cancel'.tr, style: muted),
+        if (OrderStatus.hasReceipt(o.status)) ...[
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          CustomButtonWidget(
+            buttonText: 'rc_title'.tr,
+            outlined: true,
+            icon: Icons.receipt_outlined,
+            onPressed: () => Get.toNamed(
+              RouteHelper.getReceiptRoute(o.orderNo ?? widget.orderNo),
+            ),
+          ),
+        ],
         if (delivered) ...[
           const SizedBox(height: Dimensions.paddingSizeSmall),
           CustomButtonWidget(

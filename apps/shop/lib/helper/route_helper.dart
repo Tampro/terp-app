@@ -35,6 +35,12 @@ import 'package:homeplus_express/features/app_version/screens/update_required_sc
 import 'package:homeplus_express/features/preferences/screens/consent_history_screen.dart';
 import 'package:homeplus_express/features/preferences/screens/notification_settings_screen.dart';
 import 'package:homeplus_express/features/store/screens/store_screen.dart';
+import 'package:homeplus_express/features/mypage/screens/frequent_items_screen.dart';
+import 'package:homeplus_express/features/mypage/screens/privacy_history_screen.dart';
+import 'package:homeplus_express/features/mypage/screens/receipt_screen.dart';
+import 'package:homeplus_express/features/mypage/screens/referral_screen.dart';
+import 'package:homeplus_express/features/mypage/screens/restock_alerts_screen.dart';
+import 'package:homeplus_express/features/mypage/screens/wishlist_screen.dart';
 import 'package:homeplus_express/util/material.dart';
 
 class RouteHelper {
@@ -72,6 +78,12 @@ class RouteHelper {
   static const String updateRequired = '/update-required';
   static const String notificationSettings = '/settings/notifications';
   static const String consentHistory = '/settings/notifications/history';
+  static const String wishlist = '/wishlist';
+  static const String frequentItems = '/frequent-items';
+  static const String restockAlerts = '/restock-alerts';
+  static const String referral = '/referral';
+  static const String privacyHistory = '/privacy-history';
+  static const String receipt = '/order/receipt';
 
   static String getInitialRoute() => initial;
 
@@ -144,6 +156,13 @@ class RouteHelper {
   static String getUpdateRequiredRoute() => updateRequired;
   static String getNotificationSettingsRoute() => notificationSettings;
   static String getConsentHistoryRoute() => consentHistory;
+  static String getWishlistRoute() => wishlist;
+  static String getFrequentItemsRoute() => frequentItems;
+  static String getRestockAlertsRoute() => restockAlerts;
+  static String getReferralRoute() => referral;
+  static String getPrivacyHistoryRoute() => privacyHistory;
+  static String getReceiptRoute(String orderNo) =>
+      '$receipt?${_query({'no': orderNo})}';
   static String getSupportPageRoute(
     String slug,
     String pageSlug, {
@@ -289,6 +308,18 @@ class RouteHelper {
       page: () => const NotificationSettingsScreen(),
     ),
     GetPage(name: consentHistory, page: () => const ConsentHistoryScreen()),
+    GetPage(name: wishlist, page: () => const WishlistScreen()),
+    GetPage(name: frequentItems, page: () => const FrequentItemsScreen()),
+    GetPage(name: restockAlerts, page: () => const RestockAlertsScreen()),
+    GetPage(name: referral, page: () => const ReferralScreen()),
+    GetPage(name: privacyHistory, page: () => const PrivacyHistoryScreen()),
+    GetPage(
+      name: receipt,
+      page: () => ReceiptScreen(
+        key: ValueKey(Get.parameters['no']),
+        orderNo: Get.parameters['no'] ?? '',
+      ),
+    ),
     GetPage(
       name: supportPage,
       page: () => SupportPageScreen(

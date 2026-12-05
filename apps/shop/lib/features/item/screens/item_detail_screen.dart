@@ -8,6 +8,8 @@ import 'package:homeplus_express/features/item/domain/models/item_model.dart';
 import 'package:homeplus_express/features/item/domain/services/item_service_interface.dart';
 import 'package:homeplus_express/features/item/widgets/add_to_cart_widget.dart';
 import 'package:homeplus_express/features/item/widgets/item_feedback_widget.dart';
+import 'package:homeplus_express/features/mypage/widgets/restock_button_widget.dart';
+import 'package:homeplus_express/features/mypage/widgets/wish_button_widget.dart';
 import 'package:homeplus_express/features/store/controllers/store_controller.dart';
 import 'package:homeplus_express/features/store/widgets/store_bar_widget.dart';
 import 'package:homeplus_express/helper/html_helper.dart';
@@ -126,6 +128,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         title: Text(item?.name ?? ''),
         actions: [
           if (item != null && result?.isSuccess == true)
+            WishButtonWidget(itemId: item.itemId ?? widget.itemId),
+          if (item != null && result?.isSuccess == true)
             IconButton(
               tooltip: 'item_share'.tr,
               icon: const Icon(Icons.share_outlined),
@@ -221,6 +225,10 @@ class _DetailBody extends StatelessWidget {
                   ),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
                 AddToCartWidget(storeId: storeId, item: item),
+                if (item.soldOut && item.itemId != null) ...[
+                  const SizedBox(height: Dimensions.paddingSizeSmall),
+                  RestockButtonWidget(storeId: storeId, itemId: item.itemId!),
+                ],
                 if (description.isNotEmpty) ...[
                   const SizedBox(height: Dimensions.paddingSizeLarge),
                   Text('item_description'.tr, style: robotoBold),

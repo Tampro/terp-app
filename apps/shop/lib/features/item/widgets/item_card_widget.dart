@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:homeplus_express/common/widgets/custom_image_widget.dart';
 import 'package:homeplus_express/features/item/domain/models/item_model.dart';
+import 'package:homeplus_express/features/mypage/widgets/wish_button_widget.dart';
 import 'package:homeplus_express/helper/price_converter_helper.dart';
 import 'package:homeplus_express/helper/route_helper.dart';
 import 'package:homeplus_express/util/dimensions.dart';
@@ -51,6 +52,15 @@ class ItemCardWidget extends StatelessWidget {
                           text: 'item_19_badge'.tr,
                           color: scheme.error,
                           onColor: scheme.onError,
+                        ),
+                      ),
+                    if (item.itemId != null)
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: WishButtonWidget(
+                          itemId: item.itemId!,
+                          filled: true,
                         ),
                       ),
                     if (item.soldOut)

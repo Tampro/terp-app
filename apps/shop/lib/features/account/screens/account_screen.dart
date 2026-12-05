@@ -76,6 +76,21 @@ class AccountScreen extends StatelessWidget {
                       RouteHelper.getAddressesRoute(),
                     ),
                     _link(
+                      Icons.favorite_border,
+                      'wish_title'.tr,
+                      RouteHelper.getWishlistRoute(),
+                    ),
+                    _link(
+                      Icons.replay_outlined,
+                      'freq_title'.tr,
+                      RouteHelper.getFrequentItemsRoute(),
+                    ),
+                    _link(
+                      Icons.notifications_active_outlined,
+                      'rs_title'.tr,
+                      RouteHelper.getRestockAlertsRoute(),
+                    ),
+                    _link(
                       Icons.local_offer_outlined,
                       'coupon_wallet'.tr,
                       RouteHelper.getCouponsRoute(),
@@ -104,6 +119,16 @@ class AccountScreen extends StatelessWidget {
                       Icons.notifications_outlined,
                       'pref_title'.tr,
                       RouteHelper.getNotificationSettingsRoute(),
+                    ),
+                    _link(
+                      Icons.group_add_outlined,
+                      'ref_title'.tr,
+                      RouteHelper.getReferralRoute(),
+                    ),
+                    _link(
+                      Icons.privacy_tip_outlined,
+                      'pv_title'.tr,
+                      RouteHelper.getPrivacyHistoryRoute(),
                     ),
                   ],
                 ),

@@ -31,6 +31,7 @@ flutter analyze                # must be clean
 flutter test
 dart format lib test
 flutter run -d <device> --dart-define-from-file=env/dev.json
+python -X utf8 e2e/appium_smoke.py   # device E2E: emulator + Appium 3 (uiautomator2) on :4723
 ```
 
 Run `flutter analyze` and `flutter test` before declaring any task done (see the `flutter-verify` skill).
@@ -51,4 +52,6 @@ Run `flutter analyze` and `flutter test` before declaring any task done (see the
 - **Coupons (P8)**: cart preview and checkout send `walletCouponId` (a wallet entry id from `GET /me/coupons` or the cart's `coupons`). Never send `couponCode`: the backend returns 400 `CPN_018`. The plan document calls it `customerCouponId`, but the API field is `walletCouponId`.
 - `apps/shop/android/` and `apps/shop/ios/` are committed (Flutter, not Expo CNG). Keep native edits minimal and explain them.
 - Import Material through `package:homeplus_express/util/material.dart`, never `package:flutter/material.dart` or `package:material_ui` directly. Flutter 3.50's `flutter create` uses `material_ui`, whose types don't match GetX 4.7; the shim re-exports the framework copy.
+- **Test credentials:** the root `.env` (gitignored) holds ERP **staff** accounts (`HOMEPLUS_*_USER`, realm `erp`) and `HOMEPLUS_FE_*`, which is a real **production** Homeplus account. Never use `HOMEPLUS_FE_*`, and never print `.env` values. The only customer test account is the one created by terp-be `e2e/customer-client.mjs` on the local Keycloak, and it must be created with the user's approval. See the `flutter-verify` skill, step 6.
+- **Keycloak login language:** the app sends `ui_locales`, but realm `erp-customer` has i18n off, so the login page stays English. The fix is backend-side: `internationalizationEnabled`, `supportedLocales` [ko, en, vi] and `defaultLocale` ko in terp-be `deploy/keycloak/erp-customer-realm.json`. Until then, `e2e/appium_smoke.py` reports 4/5.
 - Do not log tokens or personal data (`debugPrint` of headers is forbidden; the template does it, ours must not).

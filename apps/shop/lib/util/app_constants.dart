@@ -169,6 +169,25 @@ class AppConstants {
   static String get preferences => me('/preferences');
   static String get preferencesHistory => me('/preferences/history');
 
+  // My page (P9): wishlist, frequently bought, restock alerts, referral, receipt; privacy history (G-12)
+  static String get wishlist => me('/wishlist');
+  static String wish(String itemId) =>
+      me('/wishlist/${Uri.encodeComponent(itemId)}');
+  static String get frequentItems => me('/frequent-items');
+  static String get restockAlerts => me('/restock-alerts');
+  static String restockAlert(String id) =>
+      me('/restock-alerts/${Uri.encodeComponent(id)}');
+  static String get referral => me('/referral');
+  static String get referralApply => me('/referral/apply');
+  static String orderReceipt(String orderNo) => '${order(orderNo)}/receipt';
+  static String get privacyHistory => me('/privacy-history');
+
+  /// The my-page lists refuse pages over 100 (the wishlist holds at most 200 by default).
+  static const int myPageMaxPageSize = 100;
+
+  /// Longest referral code the backend accepts.
+  static const int referralCodeMax = 12;
+
   static String supportFaqs(String slug) => support(slug, '/faqs');
   static String supportFaqCategories(String slug) =>
       support(slug, '/faq-categories');

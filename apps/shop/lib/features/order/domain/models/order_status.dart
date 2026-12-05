@@ -3,6 +3,7 @@ class OrderStatus {
   static const String pendingPayment = 'PENDING_PAYMENT';
   static const String paid = 'PAID';
   static const String paymentFailed = 'PAYMENT_FAILED';
+  static const String refunded = 'REFUNDED';
   static const String delivered = 'DELIVERED';
 
   static const List<String> orderStatuses = [
@@ -46,4 +47,8 @@ class OrderStatus {
       status == paid && (deliveryStatus == null || deliveryStatus == ready);
 
   static bool canPay(String? status) => status == pendingPayment;
+
+  /// A receipt exists for a PAID (purchase) or REFUNDED (cancel) order; others answer MYP_011.
+  static bool hasReceipt(String? status) =>
+      status == paid || status == refunded;
 }

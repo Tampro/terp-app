@@ -7,6 +7,7 @@ abstract class ReviewRepositoryInterface {
   Future<ApiResult<IPage<ReviewModel>>> getMine(int page, int size);
   Future<ApiResult<ReviewModel>> edit(String id, int rating, String content);
   Future<ApiResult<dynamic>> delete(String id);
+  Future<ApiResult<IPage<ReviewableModel>>> getReviewable(int page, int size);
   Future<ApiResult<ItemReviewsModel>> getForItem(
     String itemId,
     ReviewSort sort,

@@ -9,6 +9,7 @@ import 'package:homeplus_express/features/order/controllers/order_controller.dar
 import 'package:homeplus_express/features/order/domain/models/order_model.dart';
 import 'package:homeplus_express/features/order/domain/models/order_status.dart';
 import 'package:homeplus_express/features/order/widgets/order_status_widget.dart';
+import 'package:homeplus_express/features/review/controllers/review_controller.dart';
 import 'package:homeplus_express/helper/json_helper.dart';
 import 'package:homeplus_express/helper/price_converter_helper.dart';
 import 'package:homeplus_express/helper/route_helper.dart';
@@ -34,6 +35,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   void initState() {
     super.initState();
     _controller.getOrder(widget.orderNo);
+    Get.find<ReviewController>().loadOrderReviewable(widget.orderNo);
   }
 
   Future<void> _cancel() async {
@@ -81,6 +83,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       ),
     ),
   );
+
+  /// "Write a review" only for lines in the reviewable list of this order (delivered, not reviewed, within 30 days).
+  /// When that list could not be loaded, fall back to every delivered line that was not fully cancelled; the backend
+  /// still refuses a duplicate or late review (REV_001..004).
+  bool _canReview(ReviewController rc, OrderModel o, OrderLineModel l) {
+    final id = l.itemId;
+    if (id == null || l.quantity <= l.cancelledQuantity) return false;
+    final ids = rc.reviewableOrderNo == (o.orderNo ?? widget.orderNo)
+        ? rc.orderReviewable
+        : null;
+    return ids == null || ids.contains(id);
+  }
 
   Widget _body(BuildContext context, OrderController c, OrderModel o) {
     final scheme = Theme.of(context).colorScheme;
@@ -147,22 +161,30 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     ),
                   ),
                 if (delivered)
-                  for (final l in o.lines)
-                    if (l.itemId != null && l.quantity > l.cancelledQuantity)
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton.icon(
-                          icon: const Icon(Icons.rate_review_outlined),
-                          label: Text('${'rv_write'.tr} · ${l.name ?? ''}'),
-                          onPressed: () => Get.toNamed(
-                            RouteHelper.getReviewWriteRoute(
-                              orderNo: o.orderNo ?? widget.orderNo,
-                              itemId: l.itemId,
-                              itemName: l.name,
+                  GetBuilder<ReviewController>(
+                    builder: (rc) => Column(
+                      children: [
+                        for (final l in o.lines)
+                          if (_canReview(rc, o, l))
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                icon: const Icon(Icons.rate_review_outlined),
+                                label: Text(
+                                  '${'rv_write'.tr} · ${l.name ?? ''}',
+                                ),
+                                onPressed: () => Get.toNamed(
+                                  RouteHelper.getReviewWriteRoute(
+                                    orderNo: o.orderNo ?? widget.orderNo,
+                                    itemId: l.itemId,
+                                    itemName: l.name,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),

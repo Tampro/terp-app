@@ -25,6 +25,11 @@ void main() {
       'grade_next_orders',
       for (final t in MileageType.values) MileageType.labelKey(t)!,
       for (final k in AftersaleKind.values) k.titleKey,
+      for (final k in AftersaleKind.values) k.labelKey,
+      for (final k in AftersaleKind.values)
+        for (final s in AftersaleStatus.forKind(k))
+          AftersaleStatus.labelKey(s)!,
+      'as_cancel_not_allowed',
       for (final r in AftersaleReason.values) r.labelKey,
       for (final s in AftersaleStatus.values) AftersaleStatus.labelKey(s)!,
       for (final s in ReviewSort.values) s.labelKey,

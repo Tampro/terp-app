@@ -70,6 +70,48 @@ class ReviewModel {
       : const IPage();
 }
 
+/// ReviewDtos.ReviewableDto: an item of a delivered order with no review yet, still inside the 30-day window.
+class ReviewableModel {
+  final String? orderId;
+  final String? orderNo;
+  final String? storeName;
+  final String? itemId;
+  final String? itemName;
+  final int quantity;
+  final String? deliveredAt;
+
+  /// Last Seoul day a review can be written (LocalDate, e.g. 2026-12-31).
+  final String? reviewableUntil;
+
+  const ReviewableModel({
+    this.orderId,
+    this.orderNo,
+    this.storeName,
+    this.itemId,
+    this.itemName,
+    this.quantity = 0,
+    this.deliveredAt,
+    this.reviewableUntil,
+  });
+
+  factory ReviewableModel.fromJson(Map<String, dynamic> json) =>
+      ReviewableModel(
+        orderId: JsonHelper.toStr(json['orderId']),
+        orderNo: JsonHelper.toStr(json['orderNo']),
+        storeName: JsonHelper.toStr(json['storeName']),
+        itemId: JsonHelper.toStr(json['itemId']),
+        itemName: JsonHelper.toStr(json['itemName']),
+        quantity: JsonHelper.toInt(json['quantity']) ?? 0,
+        deliveredAt: JsonHelper.toStr(json['deliveredAt']),
+        reviewableUntil: JsonHelper.toStr(json['reviewableUntil']),
+      );
+
+  static IPage<ReviewableModel> pageFromJson(Object? raw) =>
+      raw is Map<String, dynamic>
+      ? IPage.fromJson(raw, ReviewableModel.fromJson)
+      : const IPage();
+}
+
 /// ReviewDtos.SummaryDto: average (1 decimal, 0 without reviews), count, visible reviews per rating 1–5.
 class ReviewSummaryModel {
   final num average;

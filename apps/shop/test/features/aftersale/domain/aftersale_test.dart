@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:homeplus_express/common/models/api_result.dart';
+import 'package:homeplus_express/common/models/page_model.dart';
 import 'package:homeplus_express/features/aftersale/domain/models/aftersale_model.dart';
 import 'package:homeplus_express/features/aftersale/domain/repositories/aftersale_repository_interface.dart';
 import 'package:homeplus_express/features/aftersale/domain/services/aftersale_service.dart';
@@ -81,6 +82,57 @@ class _Repo implements AftersaleRepositoryInterface {
   ) async {
     sent = body;
     return ApiResult(statusCode: 200, data: AftersaleRequestModel(kind: kind));
+  }
+
+  (AftersaleKind, String?, int, int)? mineArgs;
+  (AftersaleKind, String)? cancelled;
+
+  @override
+  Future<ApiResult<IPage<AftersaleRequestModel>>> getMine(
+    AftersaleKind kind,
+    String? status,
+    int page,
+    int size,
+  ) async {
+    mineArgs = (kind, status, page, size);
+    return ApiResult(
+      statusCode: 200,
+      data: AftersaleRequestModel.pageFromJson(kind, {
+        'content': [kind == AftersaleKind.ret ? _return : _exchange],
+        'page': page,
+        'size': size,
+        'totalElements': 1,
+        'totalPages': 1,
+        'last': true,
+      }),
+    );
+  }
+
+  @override
+  Future<ApiResult<AftersaleRequestModel>> getOne(
+    AftersaleKind kind,
+    String number,
+  ) async => ApiResult(
+    statusCode: 200,
+    data: AftersaleRequestModel.fromJson(
+      kind,
+      kind == AftersaleKind.ret ? _return : _exchange,
+    ),
+  );
+
+  @override
+  Future<ApiResult<AftersaleRequestModel>> cancel(
+    AftersaleKind kind,
+    String number,
+  ) async {
+    cancelled = (kind, number);
+    return ApiResult(
+      statusCode: 200,
+      data: AftersaleRequestModel.fromJson(kind, {
+        ...(kind == AftersaleKind.ret ? _return : _exchange),
+        'status': 'CANCELLED',
+      }),
+    );
   }
 }
 
@@ -199,5 +251,74 @@ void main() {
       ),
     );
     expect(repo.sent, isNotNull);
+  });
+
+  test('ReturnDto parses the order, refund breakdown and dates', () {
+    final r = AftersaleRequestModel.fromJson(AftersaleKind.ret, _return);
+    expect(r.number, 'RT-20261203-000001');
+    expect(r.orderNo, 'HE-20261201-000001');
+    expect(r.storeName, '서초점');
+    expect(r.refundShare, '11000.00');
+    expect(r.earnedBack, 10);
+    expect(r.approvedAt, '2026-12-03T02:00:00Z');
+    expect(r.rejectedAt, isNull);
+    expect(r.isCancellable, isFalse);
+    expect(
+      AftersaleRequestModel.fromJson(AftersaleKind.exchange, {
+        ..._exchange,
+        'status': 'REQUESTED',
+      }).isCancellable,
+      isTrue,
+    );
+  });
+
+  test('CANCELLED is a known status of both kinds', () {
+    expect(AftersaleStatus.labelKey('CANCELLED'), 'as_st_cancelled');
+    for (final k in AftersaleKind.values) {
+      expect(AftersaleStatus.forKind(k), contains('CANCELLED'));
+      for (final s in AftersaleStatus.forKind(k)) {
+        expect(AftersaleStatus.values, contains(s));
+      }
+    }
+    expect(
+      AftersaleStatus.forKind(AftersaleKind.ret),
+      isNot(contains('DISPATCHED')),
+    );
+  });
+
+  test(
+    'my list pages with size 20 and drops a status the kind has not',
+    () async {
+      final repo = _Repo();
+      final service = AftersaleService(aftersaleRepository: repo);
+      final page = await service.getMine(
+        AftersaleKind.ret,
+        1,
+        status: 'REQUESTED',
+      );
+      expect(repo.mineArgs, (AftersaleKind.ret, 'REQUESTED', 1, 20));
+      expect(page.data!.content.single.number, 'RT-20261203-000001');
+      await service.getMine(AftersaleKind.ret, 0, status: 'DISPATCHED');
+      expect(repo.mineArgs, (AftersaleKind.ret, null, 0, 20));
+      await service.getMine(AftersaleKind.exchange, 0, status: 'DISPATCHED');
+      expect(repo.mineArgs, (AftersaleKind.exchange, 'DISPATCHED', 0, 20));
+    },
+  );
+
+  test('cancel only sends a REQUESTED request', () async {
+    final repo = _Repo();
+    final service = AftersaleService(aftersaleRepository: repo);
+    final approved = AftersaleRequestModel.fromJson(AftersaleKind.ret, _return);
+    final refused = await service.cancel(approved);
+    expect(refused.code, AftersaleService.localProblemCode);
+    expect(repo.cancelled, isNull);
+
+    final requested = AftersaleRequestModel.fromJson(AftersaleKind.exchange, {
+      ..._exchange,
+      'status': 'REQUESTED',
+    });
+    final ok = await service.cancel(requested);
+    expect(repo.cancelled, (AftersaleKind.exchange, 'EX-20261204-000001'));
+    expect(ok.data!.status, AftersaleStatus.cancelled);
   });
 }

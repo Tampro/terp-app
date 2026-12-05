@@ -85,6 +85,11 @@ class AccountScreen extends StatelessWidget {
                       RouteHelper.getMileageRoute(),
                     ),
                     _link(
+                      Icons.assignment_return_outlined,
+                      'as_mine_title'.tr,
+                      RouteHelper.getMyAftersaleRoute(),
+                    ),
+                    _link(
                       Icons.rate_review_outlined,
                       'rv_mine'.tr,
                       RouteHelper.getMyReviewsRoute(),

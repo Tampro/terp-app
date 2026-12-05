@@ -111,10 +111,21 @@ class AppConstants {
   // After-sale (C-12): returns / exchanges of one delivered order
   static String orderReturns(String orderNo) => '${order(orderNo)}/returns';
   static String orderExchanges(String orderNo) => '${order(orderNo)}/exchanges';
+  static String get myReturns => me('/returns');
+  static String get myExchanges => me('/exchanges');
+  static String returnRequest(String returnNo) =>
+      shop('/returns/${Uri.encodeComponent(returnNo)}');
+  static String exchangeRequest(String exchangeNo) =>
+      shop('/exchanges/${Uri.encodeComponent(exchangeNo)}');
+  static String returnCancel(String returnNo) =>
+      '${returnRequest(returnNo)}/cancel';
+  static String exchangeCancel(String exchangeNo) =>
+      '${exchangeRequest(exchangeNo)}/cancel';
 
   // Reviews (C-13)
   static String get reviews => shop('/reviews');
   static String get myReviews => shop('/reviews/me');
+  static String get reviewableItems => me('/reviewable-items');
   static String review(String id) =>
       shop('/reviews/${Uri.encodeComponent(id)}');
   static String itemReviews(String itemId) =>

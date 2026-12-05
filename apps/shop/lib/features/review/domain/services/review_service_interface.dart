@@ -9,6 +9,13 @@ abstract class ReviewServiceInterface {
   Future<ApiResult<ReviewModel>> edit(String id, int rating, String content);
   Future<ApiResult<IPage<ReviewModel>>> getMine(int page);
   Future<ApiResult<dynamic>> delete(String id);
+
+  /// Items I can still review, latest delivery first.
+  Future<ApiResult<IPage<ReviewableModel>>> getReviewable(int page);
+
+  /// Item ids of [orderNo] that can still be reviewed (reads the whole reviewable list, at most
+  /// [ReviewService.reviewableMaxPages] pages).
+  Future<ApiResult<Set<String>>> reviewableItemIds(String orderNo);
   Future<ApiResult<ItemReviewsModel>> getForItem(
     String itemId,
     int page, {

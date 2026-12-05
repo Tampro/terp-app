@@ -45,6 +45,7 @@ class HomeController extends GetxController {
     if (result.isSuccess) {
       home = result.data ?? const HomeModel();
       error = null;
+      storeController.applyStatus(home!.maintenance, home!.store);
     } else {
       error = result;
     }

@@ -21,6 +21,20 @@ class CartService implements CartServiceInterface {
   static int clampQuantity(int quantity, int? purchaseLimitQty) =>
       quantity.clamp(1, maxQuantity(purchaseLimitQty));
 
+  /// The "+" limit of a cart line: while orders are blocked (paused / maintenance) the quantity may only go down.
+  static int lineMax(
+    int quantity,
+    int? purchaseLimitQty, {
+    required bool blocked,
+  }) => blocked ? quantity : maxQuantity(purchaseLimitQty);
+
+  /// A quantity change the backend accepts while orders are blocked: lowering only (removal is a DELETE).
+  static bool allowedWhileBlocked(int current, int next) => next < current;
+
+  /// ORD_032 store paused / ORD_033 shop under maintenance: the cart and the status are stale, read them again.
+  static bool isOrderBlocked(ApiResult<dynamic> result) =>
+      result.code == 'ORD_032' || result.code == 'ORD_033';
+
   /// ORD_029: a 19+ item and a member who has not passed age verification.
   static bool isAgeBlocked(ApiResult<dynamic> result) =>
       result.code == 'ORD_029';

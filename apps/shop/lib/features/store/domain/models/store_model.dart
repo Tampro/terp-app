@@ -1,3 +1,5 @@
+import 'package:homeplus_express/features/store/domain/models/shop_status_model.dart';
+
 /// Store of the shop (`PublicStoreDto`); money fields are numbers or decimal strings.
 class StoreModel {
   final String? id;
@@ -44,7 +46,15 @@ class ResolveModel {
   final bool orderableNow;
   final String? opensAt;
 
-  const ResolveModel({this.store, this.orderableNow = true, this.opensAt});
+  /// The store's pause (G-07), null from a backend before P10.
+  final PauseModel? pause;
+
+  const ResolveModel({
+    this.store,
+    this.orderableNow = true,
+    this.opensAt,
+    this.pause,
+  });
 
   factory ResolveModel.fromJson(Map<String, dynamic> json) {
     final store = json['store'];
@@ -52,6 +62,7 @@ class ResolveModel {
       store: store is Map<String, dynamic> ? StoreModel.fromJson(store) : null,
       orderableNow: json['orderableNow'] != false,
       opensAt: json['opensAt']?.toString(),
+      pause: PauseModel.tryParse(json['pause']),
     );
   }
 }

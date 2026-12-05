@@ -4,6 +4,8 @@ import 'package:homeplus_express/features/cart/screens/cart_screen.dart';
 import 'package:homeplus_express/features/category/screens/category_screen.dart';
 import 'package:homeplus_express/features/home/screens/home_screen.dart';
 import 'package:homeplus_express/features/search/screens/search_screen.dart';
+import 'package:homeplus_express/features/store/controllers/store_controller.dart';
+import 'package:homeplus_express/features/store/widgets/maintenance_view_widget.dart';
 import 'package:homeplus_express/util/material.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -25,8 +27,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     AccountScreen(),
   ];
 
+  /// Active maintenance (AP-07) replaces the whole shop; it is read at splash, home load and app resume.
   @override
-  Widget build(BuildContext context) => PopScope(
+  Widget build(BuildContext context) => GetBuilder<StoreController>(
+    builder: (store) => store.underMaintenance
+        ? const Scaffold(body: MaintenanceViewWidget())
+        : _shop(context),
+  );
+
+  Widget _shop(BuildContext context) => PopScope(
     // Back on another tab returns to home first.
     canPop: _index == 0,
     onPopInvokedWithResult: (didPop, _) {

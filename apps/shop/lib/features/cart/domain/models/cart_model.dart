@@ -123,6 +123,17 @@ class CartModel {
   final String? walletCouponId;
   final List<UsableCouponModel> coupons;
 
+  /// Store paused for new orders (G-07): increases and checkout answer ORD_032.
+  final bool paused;
+  final String? pauseMessage;
+
+  /// When the pause ends; null = until resumed.
+  final String? resumeAt;
+
+  /// Shop under maintenance (AP-07): increases and checkout answer ORD_033.
+  final bool maintenance;
+  final String? maintenanceMessage;
+
   const CartModel({
     this.storeId,
     this.lines = const [],
@@ -143,13 +154,22 @@ class CartModel {
     this.promoDiscount,
     this.walletCouponId,
     this.coupons = const [],
+    this.paused = false,
+    this.pauseMessage,
+    this.resumeAt,
+    this.maintenance = false,
+    this.maintenanceMessage,
   });
+
+  /// Increases and checkout are refused; lowering a quantity and removing a line stay possible.
+  bool get ordersBlocked => paused || maintenance;
 
   bool get isEmpty => lines.isEmpty;
   bool get hasBuyable => lines.any((l) => l.isBuyable);
 
-  /// The order button: something to buy, minimum reached, store open.
-  bool get canCheckout => hasBuyable && minimumReached && orderableNow;
+  /// The order button: something to buy, minimum reached, store open, neither paused nor under maintenance.
+  bool get canCheckout =>
+      hasBuyable && minimumReached && orderableNow && !ordersBlocked;
 
   int get itemCount => lines.fold(0, (n, l) => n + l.quantity);
 
@@ -173,6 +193,11 @@ class CartModel {
     promoDiscount: json['promoDiscount'],
     walletCouponId: JsonHelper.toStr(json['walletCouponId']),
     coupons: JsonHelper.toList(json['coupons'], UsableCouponModel.fromJson),
+    paused: json['paused'] == true,
+    pauseMessage: JsonHelper.toStr(json['pauseMessage']),
+    resumeAt: JsonHelper.toStr(json['resumeAt']),
+    maintenance: json['maintenance'] == true,
+    maintenanceMessage: JsonHelper.toStr(json['maintenanceMessage']),
   );
 }
 

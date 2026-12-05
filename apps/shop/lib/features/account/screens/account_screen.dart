@@ -111,10 +111,19 @@ class AccountScreen extends StatelessWidget {
             ],
             const SizedBox(height: Dimensions.paddingSizeSmall),
             Card(
-              child: _link(
-                Icons.support_agent_outlined,
-                'help_title'.tr,
-                RouteHelper.getSupportRoute(),
+              child: Column(
+                children: [
+                  _link(
+                    Icons.campaign_outlined,
+                    'notice_title'.tr,
+                    RouteHelper.getNoticesRoute(),
+                  ),
+                  _link(
+                    Icons.support_agent_outlined,
+                    'help_title'.tr,
+                    RouteHelper.getSupportRoute(),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: Dimensions.paddingSizeLarge),

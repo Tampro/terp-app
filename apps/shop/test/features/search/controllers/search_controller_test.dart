@@ -4,6 +4,7 @@ import 'package:homeplus_express/common/models/api_result.dart';
 import 'package:homeplus_express/features/search/controllers/search_controller.dart';
 import 'package:homeplus_express/features/search/domain/services/search_service.dart';
 import 'package:homeplus_express/features/store/controllers/store_controller.dart';
+import 'package:homeplus_express/features/store/domain/models/shop_status_model.dart';
 import 'package:homeplus_express/features/store/domain/models/store_model.dart';
 import 'package:homeplus_express/features/store/domain/services/store_service_interface.dart';
 import 'package:homeplus_express/helper/debouncer.dart';
@@ -20,6 +21,9 @@ class _StoreService implements StoreServiceInterface {
   @override
   Future<StoreResolveOutcome> resolveFromLocation() async =>
       const StoreResolveOutcome(StoreResolveStatus.noServing);
+  @override
+  Future<ApiResult<ShopStatusModel>> getStatus({String? storeId}) async =>
+      const ApiResult(statusCode: 200, data: ShopStatusModel());
 }
 
 Future<void> _settle() =>

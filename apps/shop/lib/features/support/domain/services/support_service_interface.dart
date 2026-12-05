@@ -7,11 +7,15 @@ abstract class SupportServiceInterface {
   Future<String?> resolveSlug();
   Future<ApiResult<SupportPortalModel>> getPortal(String slug);
 
-  /// [keyword] is trimmed; blank = all.
+  /// [keyword] is trimmed; blank = all. [categoryId] null = all categories.
   Future<ApiResult<IPage<FaqModel>>> getFaqs(
     String slug,
     String? keyword,
-    int page,
-  );
+    int page, {
+    String? categoryId,
+  });
+
+  /// Active FAQ categories by sortOrder (G-08).
+  Future<ApiResult<List<FaqCategoryModel>>> getFaqCategories(String slug);
   Future<ApiResult<SupportPageModel>> getPage(String slug, String pageSlug);
 }

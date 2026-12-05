@@ -23,15 +23,21 @@ class SupportRepository implements SupportRepositoryInterface {
   @override
   Future<ApiResult<IPage<FaqModel>>> getFaqs(
     String slug,
-    String? keyword,
-    int page,
-    int size,
+    Map<String, Object?> query,
   ) => apiClient.getData(
     AppConstants.supportFaqs(slug),
     auth: false,
-    query: {'keyword': keyword, 'page': page, 'size': size},
+    query: query,
     parse: FaqModel.pageFromJson,
   );
+
+  @override
+  Future<ApiResult<List<FaqCategoryModel>>> getFaqCategories(String slug) =>
+      apiClient.getData(
+        AppConstants.supportFaqCategories(slug),
+        auth: false,
+        parse: FaqCategoryModel.listFromJson,
+      );
 
   @override
   Future<ApiResult<SupportPageModel>> getPage(String slug, String pageSlug) =>

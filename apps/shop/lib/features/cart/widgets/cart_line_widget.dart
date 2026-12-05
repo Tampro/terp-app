@@ -12,6 +12,9 @@ import 'package:homeplus_express/util/styles.dart';
 class CartLineWidget extends StatelessWidget {
   final CartLineModel line;
   final bool busy;
+
+  /// Orders blocked (paused / maintenance): the quantity can only go down.
+  final bool blocked;
   final ValueChanged<int> onQuantity;
   final VoidCallback onRemove;
 
@@ -19,6 +22,7 @@ class CartLineWidget extends StatelessWidget {
     super.key,
     required this.line,
     required this.busy,
+    this.blocked = false,
     required this.onQuantity,
     required this.onRemove,
   });
@@ -104,7 +108,11 @@ class CartLineWidget extends StatelessWidget {
                 children: [
                   QuantityStepperWidget(
                     quantity: line.quantity,
-                    max: CartService.maxQuantity(line.purchaseLimitQty),
+                    max: CartService.lineMax(
+                      line.quantity,
+                      line.purchaseLimitQty,
+                      blocked: blocked,
+                    ),
                     onChanged: off || busy ? null : onQuantity,
                   ),
                   const Spacer(),

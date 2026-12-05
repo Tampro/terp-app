@@ -69,17 +69,46 @@ class SupportPortalModel {
   }
 }
 
-/// FaqService.FaqDto; [description] is sanitized HTML (shown as text).
+/// An active FAQ category of the portal (FaqCategoryService.PublicFaqCategoryDto, G-08).
+class FaqCategoryModel {
+  final String? id;
+  final String? name;
+  final int sortOrder;
+  const FaqCategoryModel({this.id, this.name, this.sortOrder = 0});
+
+  factory FaqCategoryModel.fromJson(Map<String, dynamic> json) =>
+      FaqCategoryModel(
+        id: JsonHelper.toStr(json['id']),
+        name: JsonHelper.toStr(json['name']),
+        sortOrder: JsonHelper.toInt(json['sortOrder']) ?? 0,
+      );
+
+  static List<FaqCategoryModel> listFromJson(Object? raw) =>
+      JsonHelper.toList(raw, FaqCategoryModel.fromJson);
+}
+
+/// FaqService.FaqDto; [description] is sanitized HTML (shown as text). categoryId / categoryName are null for an
+/// uncategorised FAQ.
 class FaqModel {
   final String? id;
   final String? title;
   final String? description;
-  const FaqModel({this.id, this.title, this.description});
+  final String? categoryId;
+  final String? categoryName;
+  const FaqModel({
+    this.id,
+    this.title,
+    this.description,
+    this.categoryId,
+    this.categoryName,
+  });
 
   factory FaqModel.fromJson(Map<String, dynamic> json) => FaqModel(
     id: JsonHelper.toStr(json['id']),
     title: JsonHelper.toStr(json['title']),
     description: JsonHelper.toStr(json['description']),
+    categoryId: JsonHelper.toStr(json['categoryId']),
+    categoryName: JsonHelper.toStr(json['categoryName']),
   );
 
   static IPage<FaqModel> pageFromJson(Object? raw) =>

@@ -13,6 +13,8 @@ import 'package:homeplus_express/features/loyalty/screens/mileage_screen.dart';
 import 'package:homeplus_express/features/review/screens/item_reviews_screen.dart';
 import 'package:homeplus_express/features/review/screens/my_reviews_screen.dart';
 import 'package:homeplus_express/features/review/screens/review_write_screen.dart';
+import 'package:homeplus_express/features/notice/screens/notice_detail_screen.dart';
+import 'package:homeplus_express/features/notice/screens/notice_list_screen.dart';
 import 'package:homeplus_express/features/support/screens/support_page_screen.dart';
 import 'package:homeplus_express/features/support/screens/support_screen.dart';
 import 'package:homeplus_express/features/address/screens/address_form_screen.dart';
@@ -65,6 +67,8 @@ class RouteHelper {
   static const String itemQuestions = '/item/questions';
   static const String support = '/support';
   static const String supportPage = '/support/page';
+  static const String notices = '/notices';
+  static const String noticeDetail = '/notice';
   static const String updateRequired = '/update-required';
   static const String notificationSettings = '/settings/notifications';
   static const String consentHistory = '/settings/notifications/history';
@@ -134,6 +138,9 @@ class RouteHelper {
   }) =>
       '$itemQuestions?${_query({'id': itemId, 'store': storeId, 'name': itemName})}';
   static String getSupportRoute() => support;
+  static String getNoticesRoute() => notices;
+  static String getNoticeDetailRoute(String id) =>
+      '$noticeDetail?${_query({'id': id})}';
   static String getUpdateRequiredRoute() => updateRequired;
   static String getNotificationSettingsRoute() => notificationSettings;
   static String getConsentHistoryRoute() => consentHistory;
@@ -268,6 +275,14 @@ class RouteHelper {
       ),
     ),
     GetPage(name: support, page: () => const SupportScreen()),
+    GetPage(name: notices, page: () => const NoticeListScreen()),
+    GetPage(
+      name: noticeDetail,
+      page: () => NoticeDetailScreen(
+        key: ValueKey(Get.parameters['id']),
+        noticeId: Get.parameters['id'] ?? '',
+      ),
+    ),
     GetPage(name: updateRequired, page: () => const UpdateRequiredScreen()),
     GetPage(
       name: notificationSettings,

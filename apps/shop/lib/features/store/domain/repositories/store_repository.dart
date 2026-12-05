@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
 import 'package:homeplus_express/api/api_client.dart';
 import 'package:homeplus_express/common/models/api_result.dart';
+import 'package:homeplus_express/features/store/domain/models/shop_status_model.dart';
 import 'package:homeplus_express/features/store/domain/models/store_model.dart';
 import 'package:homeplus_express/features/store/domain/repositories/store_repository_interface.dart';
 import 'package:homeplus_express/util/app_constants.dart';
@@ -22,6 +23,17 @@ class StoreRepository implements StoreRepositoryInterface {
         parse: (d) => d is Map<String, dynamic>
             ? ResolveModel.fromJson(d)
             : const ResolveModel(),
+      );
+
+  @override
+  Future<ApiResult<ShopStatusModel>> getStatus({String? storeId}) =>
+      apiClient.getData(
+        AppConstants.shopStatus,
+        query: {'storeId': storeId},
+        auth: false,
+        parse: (d) => d is Map<String, dynamic>
+            ? ShopStatusModel.fromJson(d)
+            : const ShopStatusModel(),
       );
 
   @override

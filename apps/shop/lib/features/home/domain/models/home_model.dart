@@ -1,4 +1,6 @@
 import 'package:homeplus_express/features/item/domain/models/item_model.dart';
+import 'package:homeplus_express/features/notice/domain/models/notice_model.dart';
+import 'package:homeplus_express/features/store/domain/models/shop_status_model.dart';
 
 export 'package:homeplus_express/features/item/domain/models/item_model.dart'
     show ItemModel;
@@ -67,10 +69,22 @@ class HomeModel {
   final List<ThemeModel> themes;
   final String? supportSlug;
 
+  /// Maintenance now / announced (P10); null from an older backend.
+  final MaintenanceModel? maintenance;
+
+  /// The store's status (null without storeId).
+  final StoreStatusModel? store;
+
+  /// Pinned notices on display, at most 3.
+  final List<NoticeModel> notices;
+
   const HomeModel({
     this.banners = const [],
     this.themes = const [],
     this.supportSlug,
+    this.maintenance,
+    this.store,
+    this.notices = const [],
   });
 
   bool get isEmpty => banners.isEmpty && themes.isEmpty;
@@ -85,5 +99,8 @@ class HomeModel {
       'THEME_BOTTOM',
     ], ThemeModel.fromJson),
     supportSlug: json['supportSlug']?.toString(),
+    maintenance: MaintenanceModel.tryParse(json['maintenance']),
+    store: StoreStatusModel.tryParse(json['store']),
+    notices: NoticeModel.listFromJson(json['notices']),
   );
 }

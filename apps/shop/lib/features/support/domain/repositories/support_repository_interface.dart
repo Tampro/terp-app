@@ -4,11 +4,12 @@ import 'package:homeplus_express/features/support/domain/models/support_model.da
 
 abstract class SupportRepositoryInterface {
   Future<ApiResult<SupportPortalModel>> getPortal(String slug);
+
+  /// [query]: keyword, category, page, size (null values are left out).
   Future<ApiResult<IPage<FaqModel>>> getFaqs(
     String slug,
-    String? keyword,
-    int page,
-    int size,
+    Map<String, Object?> query,
   );
+  Future<ApiResult<List<FaqCategoryModel>>> getFaqCategories(String slug);
   Future<ApiResult<SupportPageModel>> getPage(String slug, String pageSlug);
 }

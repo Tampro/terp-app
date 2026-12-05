@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:homeplus_express/common/models/api_result.dart';
+import 'package:homeplus_express/features/store/domain/models/shop_status_model.dart';
 import 'package:homeplus_express/features/store/domain/models/store_model.dart';
 import 'package:homeplus_express/features/store/domain/repositories/store_repository_interface.dart';
 import 'package:homeplus_express/features/store/domain/services/store_service.dart';
@@ -15,6 +16,18 @@ class _Repo implements StoreRepositoryInterface {
   Future<ApiResult<ResolveModel>> resolve(double lat, double lon) async {
     asked = (lat, lon);
     return answer;
+  }
+
+  ApiResult<ShopStatusModel> status = const ApiResult(
+    statusCode: 200,
+    data: ShopStatusModel(),
+  );
+  String? statusAsked;
+
+  @override
+  Future<ApiResult<ShopStatusModel>> getStatus({String? storeId}) async {
+    statusAsked = storeId;
+    return status;
   }
 
   @override
@@ -115,5 +128,120 @@ void main() {
     expect(SelectedStoreModel.fromJson({'name': 'x'}), isNull);
     expect(SelectedStoreModel.fromJson('x'), isNull);
     expect(const SelectedStoreModel(id: '9').displayName, '9');
+  });
+
+  group('shop status (AP-07 / G-07)', () {
+    // ShopStatusService.StatusDto as served by GET /public/shop/{slug}/status?storeId=7
+    const fixture = {
+      'maintenance': {
+        'enabled': true,
+        'active': true,
+        'scheduled': false,
+        'message': '02:00-04:00 점검',
+        'startsAt': '2026-12-06T17:00:00Z',
+        'endsAt': '2026-12-06T19:00:00Z',
+      },
+      'store': {
+        'storeId': '7',
+        'orderableNow': false,
+        'opensAt': null,
+        'pause': {
+          'paused': true,
+          'reason': 'WEATHER',
+          'message': '폭설로 잠시 쉽니다',
+          'pausedAt': '2026-12-05T01:00:00Z',
+          'resumeAt': '2026-12-05T05:00:00Z',
+        },
+      },
+    };
+
+    test('StatusDto parses maintenance, store and pause', () {
+      final s = ShopStatusModel.fromJson(fixture);
+      expect(s.maintenance.active, isTrue);
+      expect(s.maintenance.message, '02:00-04:00 점검');
+      expect(s.maintenance.endsAt, '2026-12-06T19:00:00Z');
+      expect(s.store!.storeId, '7');
+      expect(s.store!.orderableNow, isFalse);
+      expect(s.store!.pause!.reason, 'WEATHER');
+      expect(s.store!.pause!.resumeAt, '2026-12-05T05:00:00Z');
+      final none = ShopStatusModel.fromJson({
+        'maintenance': {'enabled': false, 'active': false, 'scheduled': false},
+        'store': null,
+      });
+      expect(none.maintenance.active, isFalse);
+      expect(none.store, isNull);
+    });
+
+    test('resolve gains the pause', () {
+      final r = ResolveModel.fromJson({
+        'store': {'id': '7', 'name': '서초점'},
+        'orderableNow': false,
+        'opensAt': null,
+        'pause': {'paused': true, 'reason': 'OTHER', 'message': null},
+      });
+      expect(r.pause!.paused, isTrue);
+      expect(ResolveModel.fromJson({'store': null}).pause, isNull);
+    });
+
+    test('maintenance: active → screen, scheduled → banner only', () {
+      const active = MaintenanceModel(enabled: true, active: true);
+      const scheduled = MaintenanceModel(
+        enabled: true,
+        scheduled: true,
+        startsAt: '2026-12-06T17:00:00Z',
+      );
+      expect(StoreService.showMaintenanceScreen(active), isTrue);
+      expect(StoreService.showMaintenanceNotice(active), isFalse);
+      expect(StoreService.showMaintenanceScreen(scheduled), isFalse);
+      expect(StoreService.showMaintenanceNotice(scheduled), isTrue);
+      expect(StoreService.showMaintenanceScreen(MaintenanceModel.off), isFalse);
+      expect(StoreService.showMaintenanceNotice(MaintenanceModel.off), isFalse);
+      expect(StoreService.showMaintenanceScreen(null), isFalse);
+    });
+
+    test('pause applies only to the selected store while paused', () {
+      final status = ShopStatusModel.fromJson(fixture).store;
+      expect(StoreService.activePause(status, '7')?.reason, 'WEATHER');
+      expect(StoreService.activePause(status, '8'), isNull);
+      expect(StoreService.activePause(status, null), isNull);
+      expect(
+        StoreService.activePause(
+          const StoreStatusModel(storeId: '7', pause: PauseModel()),
+          '7',
+        ),
+        isNull,
+      );
+      expect(
+        StoreService.ordersBlocked(MaintenanceModel.off, status, '7'),
+        isTrue,
+      );
+      expect(
+        StoreService.ordersBlocked(MaintenanceModel.off, status, '8'),
+        isFalse,
+      );
+      expect(
+        StoreService.ordersBlocked(
+          const MaintenanceModel(enabled: true, active: true),
+          null,
+          null,
+        ),
+        isTrue,
+      );
+    });
+
+    test('pause reason labels; unknown → other', () {
+      expect(
+        PauseReason.labelKey('STAFF_SHORTAGE'),
+        'store_pause_reason_staff_shortage',
+      );
+      expect(PauseReason.labelKey('NEW_CODE'), 'store_pause_reason_other');
+      expect(PauseReason.labelKey(null), isNull);
+    });
+
+    test('getStatus passes the store id', () async {
+      final repo = _Repo(const ApiResult(statusCode: 200));
+      await _service(repo, here).getStatus(storeId: '7');
+      expect(repo.statusAsked, '7');
+    });
   });
 }

@@ -103,8 +103,23 @@ def main() -> int:
         s.tab("카테고리")
         check("categories tab renders", s.has("카테고리", timeout=15))
 
-        # 4. Account → login opens Keycloak in Korean (ui_locales=ko).
+        # 4. Account → notices list (public, AP-07 / G-06). Only the list has the
+        # kind filter chips "전체" + "이벤트"; the account screen has neither.
         s.tab("마이페이지")
+        s.by_desc("공지사항").click()
+        try:
+            s.by_desc("이벤트")
+            src = driver.page_source
+            check(
+                "notices list opens from account",
+                'content-desc="전체"' in src and "로그인 / 회원가입" not in src,
+                "kind chips missing or still on the account screen",
+            )
+        except TimeoutException:
+            check("notices list opens from account", False, "no kind chips")
+        driver.back()
+
+        # 5. Account → login opens Keycloak in Korean (ui_locales=ko).
         s.by_desc("로그인 / 회원가입").click()
         time.sleep(5)  # Custom Tab / browser hand-off has no app-side signal to wait on.
         src = driver.page_source

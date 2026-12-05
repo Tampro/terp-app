@@ -56,6 +56,13 @@ class AppConstants {
   static String get categories => pub('/categories');
   static String get member => me();
   static String get resolveStore => pub('/resolve');
+
+  /// Maintenance and the store's pause (AP-07 / G-07), no token.
+  static String get shopStatus => pub('/status');
+
+  /// Shop notices (G-06), no token.
+  static String get notices => pub('/notices');
+  static String notice(String id) => pub('/notices/${Uri.encodeComponent(id)}');
   static String get shopCategories => pub('/shop-categories');
   static String get popularKeywords => pub('/popular-keywords');
   static String storeItems(String storeId) =>
@@ -163,6 +170,8 @@ class AppConstants {
   static String get preferencesHistory => me('/preferences/history');
 
   static String supportFaqs(String slug) => support(slug, '/faqs');
+  static String supportFaqCategories(String slug) =>
+      support(slug, '/faq-categories');
   static String supportPage(String slug, String pageSlug) =>
       support(slug, '/pages/${Uri.encodeComponent(pageSlug)}');
 

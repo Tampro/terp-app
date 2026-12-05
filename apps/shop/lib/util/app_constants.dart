@@ -109,6 +109,13 @@ class AppConstants {
   static String orderSandboxPay(String orderNo) => '${order(orderNo)}/pay';
   static String get mileage => shop('/mileage');
 
+  // Customer inbox (AP-02, notification-service)
+  static String get inbox => me('/inbox');
+  static String get inboxUnreadCount => me('/inbox/unread-count');
+  static String inboxRead(String id) =>
+      me('/inbox/${Uri.encodeComponent(id)}/read');
+  static String get inboxReadAll => me('/inbox/read-all');
+
   // Coupon wallet (C-14)
   static String get claimableCoupons => shop('/coupons');
   static String claimCoupon(String couponId) =>

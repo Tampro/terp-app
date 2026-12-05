@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:homeplus_express/features/inbox/widgets/inbox_bell_widget.dart';
 import 'package:homeplus_express/common/widgets/custom_shimmer_widget.dart';
 import 'package:homeplus_express/common/widgets/state_message_widget.dart';
 import 'package:homeplus_express/features/home/controllers/home_controller.dart';
@@ -18,7 +19,10 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('app_title'.tr)),
+    appBar: AppBar(
+      title: Text('app_title'.tr),
+      actions: const [InboxBellWidget()],
+    ),
     body: GetBuilder<HomeController>(
       builder: (controller) {
         final home = controller.home;

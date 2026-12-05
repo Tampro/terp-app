@@ -487,5 +487,11 @@
   "ord_pay_failed": "결제에 실패했습니다. 다시 시도해 주세요.",
   "ord_pay_expired": "결제 시간이 지났습니다. 다시 결제해 주세요.",
   "ord_pay_pending": "결제 결과를 확인하고 있습니다. 잠시 후 주문 상태를 확인해 주세요.",
-  "close": "닫기"
+  "close": "닫기",
+  "inbox_title": "알림",
+  "inbox_tab_order": "주문/배송",
+  "inbox_tab_benefit": "혜택",
+  "inbox_tab_cs": "고객센터",
+  "inbox_read_all": "모두 읽음",
+  "inbox_empty": "알림이 없습니다."
 }

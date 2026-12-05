@@ -487,5 +487,11 @@
   "ord_pay_failed": "Thanh toán thất bại. Vui lòng thử lại.",
   "ord_pay_expired": "Phiên thanh toán đã hết hạn. Vui lòng thanh toán lại.",
   "ord_pay_pending": "Đang kiểm tra kết quả thanh toán. Vui lòng xem lại trạng thái đơn sau ít phút.",
-  "close": "Đóng"
+  "close": "Đóng",
+  "inbox_title": "Thông báo",
+  "inbox_tab_order": "Đơn hàng",
+  "inbox_tab_benefit": "Ưu đãi",
+  "inbox_tab_cs": "CSKH",
+  "inbox_read_all": "Đọc tất cả",
+  "inbox_empty": "Chưa có thông báo."
 }

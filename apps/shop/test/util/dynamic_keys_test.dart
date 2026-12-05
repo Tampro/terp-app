@@ -6,6 +6,8 @@ import 'package:homeplus_express/features/aftersale/domain/models/aftersale_mode
 import 'package:homeplus_express/features/coupon/domain/models/coupon_model.dart';
 import 'package:homeplus_express/features/inquiry/domain/models/inquiry_model.dart';
 import 'package:homeplus_express/features/loyalty/domain/models/loyalty_model.dart';
+import 'package:homeplus_express/features/notice/domain/models/notice_model.dart';
+import 'package:homeplus_express/features/store/domain/models/shop_status_model.dart';
 import 'package:homeplus_express/features/review/domain/models/review_model.dart';
 import 'package:homeplus_express/features/order/domain/models/order_status.dart';
 
@@ -37,6 +39,8 @@ void main() {
       for (final c in InquiryCategory.values) c.labelKey,
       InquiryStatus.labelKey(InquiryStatus.open)!,
       InquiryStatus.labelKey(InquiryStatus.answered)!,
+      for (final r in PauseReason.values) PauseReason.labelKey(r)!,
+      for (final k in NoticeKind.values) NoticeKind.labelKey(k),
       for (final c in const [
         'CPN_007',
         'CPN_008',

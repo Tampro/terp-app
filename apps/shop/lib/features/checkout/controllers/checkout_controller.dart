@@ -173,6 +173,11 @@ class CheckoutController extends GetxController {
     }
     pendingOrderNo = OrderService.pendingOrderNo(result);
     if (!CartService.isAgeBlocked(result)) ApiChecker.checkApi(result);
+    if (CartService.isOrderBlocked(result)) {
+      // ORD_032 paused / ORD_033 maintenance: the preview and the status are stale.
+      Get.find<CartController>().refreshIfBlocked(result);
+      await preview();
+    }
     update();
   }
 }

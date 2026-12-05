@@ -5,12 +5,14 @@ import 'package:homeplus_express/features/home/controllers/home_controller.dart'
 import 'package:homeplus_express/features/home/widgets/banner_carousel_widget.dart';
 import 'package:homeplus_express/features/home/widgets/theme_section_widget.dart';
 import 'package:homeplus_express/features/item/controllers/item_controller.dart';
+import 'package:homeplus_express/features/notice/widgets/home_notices_widget.dart';
 import 'package:homeplus_express/features/store/widgets/store_bar_widget.dart';
 import 'package:homeplus_express/helper/route_helper.dart';
 import 'package:homeplus_express/util/dimensions.dart';
 import 'package:homeplus_express/util/material.dart';
 
-/// C-05 home: store bar, storefront menu (C-22 sub-pages), banners and theme rows of the selected store.
+/// C-05 home: store bar (with announced maintenance / store pause), storefront menu (C-22 sub-pages), pinned notices,
+/// banners and theme rows of the selected store.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -64,7 +66,12 @@ class HomeScreen extends StatelessWidget {
             padding: const EdgeInsets.only(
               bottom: Dimensions.paddingSizeDefault,
             ),
-            children: [const StoreBarWidget(), const _MenuRow(), ...content],
+            children: [
+              const StoreBarWidget(),
+              const _MenuRow(),
+              if (home != null) HomeNoticesWidget(notices: home.notices),
+              ...content,
+            ],
           ),
         );
       },

@@ -34,6 +34,11 @@ import 'package:homeplus_express/features/review/domain/repositories/review_repo
 import 'package:homeplus_express/features/review/domain/repositories/review_repository_interface.dart';
 import 'package:homeplus_express/features/review/domain/services/review_service.dart';
 import 'package:homeplus_express/features/review/domain/services/review_service_interface.dart';
+import 'package:homeplus_express/features/notice/controllers/notice_controller.dart';
+import 'package:homeplus_express/features/notice/domain/repositories/notice_repository.dart';
+import 'package:homeplus_express/features/notice/domain/repositories/notice_repository_interface.dart';
+import 'package:homeplus_express/features/notice/domain/services/notice_service.dart';
+import 'package:homeplus_express/features/notice/domain/services/notice_service_interface.dart';
 import 'package:homeplus_express/features/support/controllers/support_controller.dart';
 import 'package:homeplus_express/features/support/domain/repositories/support_repository.dart';
 import 'package:homeplus_express/features/support/domain/repositories/support_repository_interface.dart';
@@ -408,6 +413,17 @@ Future<Map<String, Map<String, String>>> init() async {
     fenix: true,
   );
   Get.lazyPut(() => SupportController(supportService: Get.find()), fenix: true);
+
+  // Shop notices (public, G-06)
+  Get.lazyPut<NoticeRepositoryInterface>(
+    () => NoticeRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<NoticeServiceInterface>(
+    () => NoticeService(noticeRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(() => NoticeController(noticeService: Get.find()), fenix: true);
 
   return Messages.load();
 }

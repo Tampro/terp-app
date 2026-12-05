@@ -79,7 +79,11 @@ class _AddToCartWidgetState extends State<AddToCartWidget> {
                         )
                       : const Icon(Icons.add_shopping_cart),
                   label: Text(
-                    item.soldOut ? 'item_sold_out'.tr : 'item_add_to_cart'.tr,
+                    item.soldOut
+                        ? 'item_sold_out'.tr
+                        : cart.ordersBlocked
+                        ? 'cart_orders_paused'.tr
+                        : 'item_add_to_cart'.tr,
                   ),
                 ),
               ),

@@ -96,6 +96,15 @@ class _SupportScreenState extends State<SupportScreen> {
           itemBuilder: (context, f) => Card(
             child: ExpansionTile(
               title: Text(f.title ?? '-'),
+              subtitle: f.categoryName?.isNotEmpty == true
+                  ? Text(
+                      f.categoryName!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontSize: Dimensions.fontSizeSmall,
+                      ),
+                    )
+                  : null,
               childrenPadding: const EdgeInsets.all(
                 Dimensions.paddingSizeDefault,
               ),
@@ -172,6 +181,14 @@ class _SupportScreenState extends State<SupportScreen> {
           ],
           const SizedBox(height: Dimensions.paddingSizeDefault),
         ],
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.campaign_outlined),
+          title: Text('notice_title'.tr),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Get.toNamed(RouteHelper.getNoticesRoute()),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
         Text('help_faq'.tr, style: robotoBold),
         const SizedBox(height: Dimensions.paddingSizeSmall),
         TextField(
@@ -184,7 +201,32 @@ class _SupportScreenState extends State<SupportScreen> {
             border: const OutlineInputBorder(),
           ),
         ),
+        if (c.categories.isNotEmpty)
+          SizedBox(
+            height: 56,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                vertical: Dimensions.paddingSizeExtraSmall,
+              ),
+              children: [
+                _categoryChip(c, null, 'help_faq_all'.tr),
+                for (final cat in c.categories)
+                  if (cat.id != null) _categoryChip(c, cat.id, cat.name ?? '-'),
+              ],
+            ),
+          ),
       ],
     );
   }
+
+  Widget _categoryChip(SupportController c, String? id, String label) =>
+      Padding(
+        padding: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+        child: ChoiceChip(
+          label: Text(label),
+          selected: c.categoryId == id,
+          onSelected: (_) => c.selectCategory(id),
+        ),
+      );
 }

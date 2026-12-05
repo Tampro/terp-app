@@ -43,7 +43,7 @@ const _portal = {
 };
 
 class _Repo implements SupportRepositoryInterface {
-  (String, String?, int, int)? faqCall;
+  (String, Map<String, Object?>)? faqCall;
 
   @override
   Future<ApiResult<SupportPortalModel>> getPortal(String slug) async =>
@@ -52,13 +52,22 @@ class _Repo implements SupportRepositoryInterface {
   @override
   Future<ApiResult<IPage<FaqModel>>> getFaqs(
     String slug,
-    String? keyword,
-    int page,
-    int size,
+    Map<String, Object?> query,
   ) async {
-    faqCall = (slug, keyword, page, size);
+    faqCall = (slug, query);
     return const ApiResult(statusCode: 200, data: IPage());
   }
+
+  @override
+  Future<ApiResult<List<FaqCategoryModel>>> getFaqCategories(
+    String slug,
+  ) async => ApiResult(
+    statusCode: 200,
+    data: FaqCategoryModel.listFromJson(const [
+      {'id': '9', 'name': '반품', 'sortOrder': 2},
+      {'id': '3', 'name': '배송', 'sortOrder': 1},
+    ]),
+  );
 
   @override
   Future<ApiResult<SupportPageModel>> getPage(
@@ -137,8 +146,55 @@ void main() {
       slugSource: () async => 'help',
     );
     await service.getFaqs('help', '  배송  ', 1);
-    expect(repo.faqCall, ('help', '배송', 1, 20));
+    expect(repo.faqCall!.$1, 'help');
+    expect(repo.faqCall!.$2, {
+      'keyword': '배송',
+      'category': null,
+      'page': 1,
+      'size': 20,
+    });
     await service.getFaqs('help', '   ', 0);
-    expect(repo.faqCall, ('help', null, 0, 20));
+    expect(repo.faqCall!.$1, 'help');
+    expect(repo.faqCall!.$2, {
+      'keyword': null,
+      'category': null,
+      'page': 0,
+      'size': 20,
+    });
+  });
+
+  test('FAQ category filter goes with the keyword; blank / bad id = all', () {
+    expect(SupportService.faqQuery(' 환불 ', 0, categoryId: '3'), {
+      'keyword': '환불',
+      'category': '3',
+      'page': 0,
+      'size': 20,
+    });
+    expect(SupportService.faqQuery(null, 2, categoryId: ' ')['category'], null);
+    expect(SupportService.faqQuery(null, 0, categoryId: 'x')['category'], null);
+    expect(SupportService.faqQuery(null, 0)['category'], null);
+  });
+
+  test('FAQ categories parse and sort; FaqDto carries its category', () async {
+    final service = SupportService(
+      supportRepository: _Repo(),
+      slugSource: () async => 'help',
+    );
+    final r = await service.getFaqCategories('help');
+    expect(r.data!.map((c) => c.name), ['배송', '반품']);
+    expect(r.data!.first.sortOrder, 1);
+    final faq = FaqModel.fromJson({
+      'id': '4',
+      'title': '배송비는?',
+      'description': '<p>3,000원</p>',
+      'published': true,
+      'createdDate': '2026-12-01T00:00:00Z',
+      'updatedDate': null,
+      'categoryId': '3',
+      'categoryName': '배송',
+    });
+    expect(faq.categoryId, '3');
+    expect(faq.categoryName, '배송');
+    expect(FaqModel.fromJson({'id': '5'}).categoryName, isNull);
   });
 }

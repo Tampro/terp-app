@@ -56,4 +56,48 @@ void main() {
     expect(item.itemId, isNull);
     expect(item.soldOut, isFalse);
   });
+
+  test('home gains maintenance, store status and pinned notices (P10)', () {
+    final home = HomeModel.fromJson({
+      'banners': {},
+      'themes': {},
+      'supportSlug': null,
+      'maintenance': {
+        'enabled': true,
+        'active': false,
+        'scheduled': true,
+        'message': '정기 점검',
+        'startsAt': '2026-12-06T17:00:00Z',
+        'endsAt': null,
+      },
+      'store': {
+        'storeId': '7',
+        'orderableNow': true,
+        'opensAt': null,
+        'pause': {'paused': false},
+      },
+      'notices': [
+        {
+          'id': '1',
+          'kind': 'DELIVERY',
+          'title': '성탄절 배송 휴무',
+          'body': null,
+          'pinned': true,
+          'important': true,
+          'postedAt': '2026-12-01T00:00:00Z',
+          'endsAt': '2026-12-26T00:00:00Z',
+        },
+      ],
+    });
+    expect(home.maintenance!.scheduled, isTrue);
+    expect(home.maintenance!.message, '정기 점검');
+    expect(home.store!.storeId, '7');
+    expect(home.store!.pause!.paused, isFalse);
+    expect(home.notices.single.kind, 'DELIVERY');
+    expect(home.notices.single.important, isTrue);
+    final old = HomeModel.fromJson(const {'banners': {}, 'themes': {}});
+    expect(old.maintenance, isNull);
+    expect(old.store, isNull);
+    expect(old.notices, isEmpty);
+  });
 }

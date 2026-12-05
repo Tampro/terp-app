@@ -36,8 +36,12 @@ class CartController extends GetxController {
   void Function()? _removeStoreListener;
   void Function()? _removeAuthListener;
 
-  /// The cart exists: the add-to-cart button is on (login / join is asked when needed).
-  bool get isAvailable => true;
+  /// Store paused or shop under maintenance (from the cart or the shop status): no increase, no checkout.
+  bool get ordersBlocked =>
+      cart?.ordersBlocked == true || storeController.ordersBlocked;
+
+  /// The add-to-cart button is on unless orders are blocked (login / join is asked when needed).
+  bool get isAvailable => !ordersBlocked;
 
   @override
   void onInit() {
@@ -96,15 +100,21 @@ class CartController extends GetxController {
       ? null
       : plusOne.firstWhereOrNull((p) => p.itemIds.contains(itemId));
 
-  Future<void> setQuantity(CartLineModel line, int quantity) => _change(
-    line.itemId,
-    (storeId, itemId) => cartService.setQuantity(
-      storeId,
-      itemId,
-      quantity,
-      purchaseLimitQty: line.purchaseLimitQty,
-    ),
-  );
+  Future<void> setQuantity(CartLineModel line, int quantity) async {
+    if (ordersBlocked &&
+        !CartService.allowedWhileBlocked(line.quantity, quantity)) {
+      return;
+    }
+    return _change(
+      line.itemId,
+      (storeId, itemId) => cartService.setQuantity(
+        storeId,
+        itemId,
+        quantity,
+        purchaseLimitQty: line.purchaseLimitQty,
+      ),
+    );
+  }
 
   Future<void> remove(CartLineModel line) =>
       _change(line.itemId, cartService.remove);
@@ -136,8 +146,16 @@ class CartController extends GetxController {
       cart = result.data;
     } else if (!result.isSuccess) {
       ApiChecker.checkApi(result);
+      refreshIfBlocked(result);
     }
     update();
+  }
+
+  /// ORD_032 / ORD_033 after the message was shown: read the cart and the shop status again.
+  void refreshIfBlocked(ApiResult<dynamic> result) {
+    if (!CartService.isOrderBlocked(result)) return;
+    getCart();
+    storeController.refreshStatus();
   }
 
   /// Puts [item] with [quantity] (PUT sets the line's quantity). Asks for login / join, and for the 19+ check first
@@ -148,7 +166,7 @@ class CartController extends GetxController {
     int quantity = 1,
   }) async {
     final itemId = item.itemId;
-    if (itemId == null || item.soldOut) return false;
+    if (itemId == null || item.soldOut || ordersBlocked) return false;
     if (!authController.requireMember()) return false;
     if (item.is19Plus && !await authController.askAgeVerification()) {
       return false;
@@ -174,6 +192,7 @@ class CartController extends GetxController {
     }
     if (!result.isSuccess) {
       if (!CartService.isAgeBlocked(result)) ApiChecker.checkApi(result);
+      refreshIfBlocked(result);
       return false;
     }
     if (storeId == storeController.storeId) {

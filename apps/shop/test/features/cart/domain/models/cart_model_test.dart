@@ -138,4 +138,37 @@ void main() {
     expect(list.single.buyQty, 2);
     expect(list.single.itemIds, ['101', '102']);
   });
+
+  test('paused / maintenance (P10) block checkout', () {
+    final paused = CartModel.fromJson({
+      ...cartFixture,
+      'orderableNow': false,
+      'minimumReached': true,
+      'paused': true,
+      'pauseMessage': '폭설로 잠시 쉽니다',
+      'resumeAt': '2026-12-05T05:00:00Z',
+      'maintenance': false,
+      'maintenanceMessage': null,
+    });
+    expect(paused.paused, isTrue);
+    expect(paused.pauseMessage, '폭설로 잠시 쉽니다');
+    expect(paused.resumeAt, '2026-12-05T05:00:00Z');
+    expect(paused.ordersBlocked, isTrue);
+    expect(paused.canCheckout, isFalse);
+
+    // orderableNow true alone would allow it: the flags still block.
+    const maintenance = CartModel(
+      lines: [CartLineModel(itemId: '1')],
+      maintenance: true,
+      maintenanceMessage: '점검',
+    );
+    expect(maintenance.ordersBlocked, isTrue);
+    expect(maintenance.canCheckout, isFalse);
+
+    const open = CartModel(lines: [CartLineModel(itemId: '1')]);
+    expect(open.ordersBlocked, isFalse);
+    expect(open.canCheckout, isTrue);
+    // A backend before P10 sends neither flag.
+    expect(CartModel.fromJson(const {'lines': []}).ordersBlocked, isFalse);
+  });
 }

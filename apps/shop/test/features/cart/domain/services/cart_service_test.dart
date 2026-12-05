@@ -87,4 +87,34 @@ void main() {
     );
     expect(CartService.isAgeBlocked(const ApiResult(statusCode: 200)), isFalse);
   });
+
+  test('while blocked the quantity only goes down', () {
+    expect(CartService.lineMax(3, null, blocked: false), 99);
+    expect(CartService.lineMax(3, 5, blocked: false), 5);
+    expect(CartService.lineMax(3, 5, blocked: true), 3);
+    expect(CartService.allowedWhileBlocked(3, 2), isTrue);
+    expect(CartService.allowedWhileBlocked(3, 4), isFalse);
+    expect(CartService.allowedWhileBlocked(3, 3), isFalse);
+  });
+
+  test('ORD_032 / ORD_033 ask for a refresh', () {
+    expect(
+      CartService.isOrderBlocked(
+        const ApiResult(statusCode: 400, result: false, code: 'ORD_032'),
+      ),
+      isTrue,
+    );
+    expect(
+      CartService.isOrderBlocked(
+        const ApiResult(statusCode: 400, result: false, code: 'ORD_033'),
+      ),
+      isTrue,
+    );
+    expect(
+      CartService.isOrderBlocked(
+        const ApiResult(statusCode: 400, result: false, code: 'ORD_002'),
+      ),
+      isFalse,
+    );
+  });
 }

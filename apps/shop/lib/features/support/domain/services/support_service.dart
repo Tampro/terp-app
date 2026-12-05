@@ -21,6 +21,26 @@ class SupportService implements SupportServiceInterface {
     return k == null || k.isEmpty ? null : k;
   }
 
+  /// Query of `…/faqs`: the backend parameter is `category` (a numeric id); a blank or non-numeric id means all.
+  static Map<String, Object?> faqQuery(
+    String? keyword,
+    int page, {
+    String? categoryId,
+    int size = AppConstants.pageSize,
+  }) {
+    final id = categoryId?.trim();
+    return {
+      'keyword': normalizeKeyword(keyword),
+      'category': id != null && int.tryParse(id) != null ? id : null,
+      'page': page,
+      'size': size,
+    };
+  }
+
+  /// Categories by sortOrder (the backend already sorts; kept stable here).
+  static List<FaqCategoryModel> sortCategories(List<FaqCategoryModel> list) =>
+      [...list]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+
   @override
   Future<String?> resolveSlug() async {
     final s = (await slugSource())?.trim();
@@ -35,13 +55,26 @@ class SupportService implements SupportServiceInterface {
   Future<ApiResult<IPage<FaqModel>>> getFaqs(
     String slug,
     String? keyword,
-    int page,
-  ) => supportRepository.getFaqs(
+    int page, {
+    String? categoryId,
+  }) => supportRepository.getFaqs(
     slug,
-    normalizeKeyword(keyword),
-    page,
-    AppConstants.pageSize,
+    faqQuery(keyword, page, categoryId: categoryId),
   );
+
+  @override
+  Future<ApiResult<List<FaqCategoryModel>>> getFaqCategories(
+    String slug,
+  ) async {
+    final result = await supportRepository.getFaqCategories(slug);
+    if (!result.isSuccess) return result;
+    return ApiResult(
+      statusCode: result.statusCode,
+      code: result.code,
+      message: result.message,
+      data: sortCategories(result.data ?? const []),
+    );
+  }
 
   @override
   Future<ApiResult<SupportPageModel>> getPage(String slug, String pageSlug) =>

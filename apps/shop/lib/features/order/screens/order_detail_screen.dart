@@ -38,11 +38,31 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     Get.find<ReviewController>().loadOrderReviewable(widget.orderNo);
   }
 
-  Future<void> _cancel() async {
+  Future<void> _cancel({required bool refund}) async {
+    // Not disposed: the dialog's closing animation may still read it; it is tiny and short-lived.
+    final reason = TextEditingController();
     final ok = await Get.dialog<bool>(
       AlertDialog(
         title: Text('ord_cancel'.tr),
-        content: Text('ord_cancel_confirm'.trParams({'no': widget.orderNo})),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('ord_cancel_confirm'.trParams({'no': widget.orderNo})),
+            if (refund) ...[
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              Text('ord_cancel_refund_note'.tr),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              TextField(
+                controller: reason,
+                maxLength: OrderStatus.cancelReasonMax,
+                decoration: InputDecoration(
+                  labelText: 'ord_cancel_reason_hint'.tr,
+                ),
+              ),
+            ],
+          ],
+        ),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: false),
@@ -55,7 +75,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ],
       ),
     );
-    if (ok == true) await _controller.cancel(widget.orderNo);
+    if (ok == true) {
+      await _controller.cancel(
+        widget.orderNo,
+        reason: refund ? reason.text : null,
+      );
+    }
   }
 
   @override
@@ -298,11 +323,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ),
         ],
         const SizedBox(height: Dimensions.paddingSizeSmall),
-        if (OrderStatus.canCancel(o.status))
+        if (OrderStatus.canCancel(o.status, deliveryStatus: o.deliveryStatus))
           CustomButtonWidget(
             buttonText: 'ord_cancel'.tr,
             outlined: true,
-            onPressed: c.isActing ? null : _cancel,
+            onPressed: c.isActing
+                ? null
+                : () => _cancel(
+                    refund: OrderStatus.isRefundCancel(
+                      o.status,
+                      deliveryStatus: o.deliveryStatus,
+                    ),
+                  ),
           )
         else if (o.status == OrderStatus.paid)
           Text('ord_paid_no_cancel'.tr, style: muted),

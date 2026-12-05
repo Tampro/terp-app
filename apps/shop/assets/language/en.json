@@ -128,7 +128,7 @@
   "ord_cancel": "Cancel order",
   "ord_cancel_confirm": "Cancel order @no?",
   "ord_expires_hint": "Unpaid orders are cancelled automatically after 15 minutes.",
-  "ord_paid_no_cancel": "A paid order cannot be cancelled here. Contact the store.",
+  "ord_paid_no_cancel": "Delivery has started, so you cannot cancel this order yourself. Contact the store or customer service.",
   "ord_adjusted": "Adjusted by the store: @amount",
   "ord_cancelled_qty": "@n removed",
   "code_cpn_007": "This coupon is not valid.",
@@ -335,5 +335,7 @@
   "iq_photo_pick_failed": "Could not get the photo. Check the permission.",
   "iq_edit": "Edit question",
   "iq_save": "Save",
-  "help_copied": "Copied: @value"
+  "help_copied": "Copied: @value",
+  "ord_cancel_refund_note": "The payment is refunded to the same method, and used coupons and points are returned.",
+  "ord_cancel_reason_hint": "Reason (optional)"
 }

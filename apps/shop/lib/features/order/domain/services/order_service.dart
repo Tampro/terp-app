@@ -1,6 +1,7 @@
 import 'package:homeplus_express/common/models/api_result.dart';
 import 'package:homeplus_express/common/models/page_model.dart';
 import 'package:homeplus_express/features/order/domain/models/order_model.dart';
+import 'package:homeplus_express/features/order/domain/models/order_status.dart';
 import 'package:homeplus_express/features/order/domain/repositories/order_repository_interface.dart';
 import 'package:homeplus_express/features/order/domain/services/order_service_interface.dart';
 import 'package:homeplus_express/util/app_constants.dart';
@@ -42,8 +43,17 @@ class OrderService implements OrderServiceInterface {
       orderRepository.get(orderNo);
 
   @override
-  Future<ApiResult<OrderModel>> cancel(String orderNo) =>
-      orderRepository.cancel(orderNo);
+  Future<ApiResult<OrderModel>> cancel(String orderNo, {String? reason}) =>
+      orderRepository.cancel(orderNo, reason: cancelReason(reason));
+
+  /// Optional free-text cancel reason: trimmed, at most 150 chars (COMMON_001 otherwise), blank → none.
+  static String? cancelReason(String? reason) {
+    final text = reason?.trim() ?? '';
+    if (text.isEmpty) return null;
+    return text.length > OrderStatus.cancelReasonMax
+        ? text.substring(0, OrderStatus.cancelReasonMax)
+        : text;
+  }
 
   @override
   Future<ApiResult<dynamic>> preparePayment(String orderNo) =>

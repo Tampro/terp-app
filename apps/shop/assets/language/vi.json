@@ -128,7 +128,7 @@
   "ord_cancel": "Huỷ đơn",
   "ord_cancel_confirm": "Huỷ đơn @no?",
   "ord_expires_hint": "Đơn chưa thanh toán sẽ tự huỷ sau 15 phút.",
-  "ord_paid_no_cancel": "Đơn đã thanh toán không huỷ được ở đây. Hãy liên hệ cửa hàng.",
+  "ord_paid_no_cancel": "Đơn đã bắt đầu giao nên bạn không tự huỷ được. Hãy liên hệ cửa hàng hoặc chăm sóc khách hàng.",
   "ord_adjusted": "Cửa hàng đã điều chỉnh: @amount",
   "ord_cancelled_qty": "Đã bỏ @n",
   "code_cpn_007": "Coupon không hợp lệ.",
@@ -335,5 +335,7 @@
   "iq_photo_pick_failed": "Không lấy được ảnh. Hãy kiểm tra quyền truy cập.",
   "iq_edit": "Sửa câu hỏi",
   "iq_save": "Lưu",
-  "help_copied": "Đã sao chép: @value"
+  "help_copied": "Đã sao chép: @value",
+  "ord_cancel_refund_note": "Tiền sẽ được hoàn về phương thức đã thanh toán; coupon và điểm đã dùng được trả lại.",
+  "ord_cancel_reason_hint": "Lý do huỷ (không bắt buộc)"
 }

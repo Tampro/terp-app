@@ -126,7 +126,17 @@ void main() {
     expect(OrderStatus.deliveryKey('PICKED_UP'), 'delivery_status_picked_up');
     expect(OrderStatus.canCancel('PENDING_PAYMENT'), isTrue);
     expect(OrderStatus.canCancel('PAYMENT_FAILED'), isTrue);
-    expect(OrderStatus.canCancel('PAID'), isFalse);
+    // AP-05: paid orders can be cancelled (refunded) only while delivery is READY or not created yet.
+    expect(OrderStatus.canCancel('PAID'), isTrue);
+    expect(OrderStatus.canCancel('PAID', deliveryStatus: 'READY'), isTrue);
+    expect(OrderStatus.isRefundCancel('PAID', deliveryStatus: 'READY'), isTrue);
+    expect(OrderStatus.isRefundCancel('PENDING_PAYMENT'), isFalse);
+    for (final d in ['ASSIGNED', 'PICKED_UP', 'DELIVERED']) {
+      expect(OrderStatus.canCancel('PAID', deliveryStatus: d), isFalse);
+    }
+    for (final s in ['CANCELLED', 'EXPIRED', 'REFUNDED']) {
+      expect(OrderStatus.canCancel(s), isFalse);
+    }
     expect(OrderStatus.canPay('PENDING_PAYMENT'), isTrue);
     expect(OrderStatus.canPay('PAYMENT_FAILED'), isFalse);
   });

@@ -6,7 +6,7 @@ abstract class OrderRepositoryInterface {
   Future<ApiResult<OrderModel>> place(String storeId, PlaceOrderBody body);
   Future<ApiResult<IPage<OrderModel>>> getList(int page, int size);
   Future<ApiResult<OrderModel>> get(String orderNo);
-  Future<ApiResult<OrderModel>> cancel(String orderNo);
+  Future<ApiResult<OrderModel>> cancel(String orderNo, {String? reason});
 
   /// Prepared Smartro card payment (signed form params + moid).
   Future<ApiResult<dynamic>> preparePayment(String orderNo);

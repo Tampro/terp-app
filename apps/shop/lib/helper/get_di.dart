@@ -5,6 +5,16 @@ import 'package:get/get.dart';
 import 'package:homeplus_express/api/api_client.dart';
 import 'package:homeplus_express/api/token_storage.dart';
 import 'package:homeplus_express/features/aftersale/controllers/aftersale_controller.dart';
+import 'package:homeplus_express/features/app_version/controllers/app_version_controller.dart';
+import 'package:homeplus_express/features/app_version/domain/repositories/app_version_repository.dart';
+import 'package:homeplus_express/features/app_version/domain/repositories/app_version_repository_interface.dart';
+import 'package:homeplus_express/features/app_version/domain/services/app_version_service.dart';
+import 'package:homeplus_express/features/app_version/domain/services/app_version_service_interface.dart';
+import 'package:homeplus_express/features/preferences/controllers/preferences_controller.dart';
+import 'package:homeplus_express/features/preferences/domain/repositories/preferences_repository.dart';
+import 'package:homeplus_express/features/preferences/domain/repositories/preferences_repository_interface.dart';
+import 'package:homeplus_express/features/preferences/domain/services/preferences_service.dart';
+import 'package:homeplus_express/features/preferences/domain/services/preferences_service_interface.dart';
 import 'package:homeplus_express/features/aftersale/domain/repositories/aftersale_repository.dart';
 import 'package:homeplus_express/features/aftersale/domain/repositories/aftersale_repository_interface.dart';
 import 'package:homeplus_express/features/aftersale/domain/services/aftersale_service.dart';
@@ -148,6 +158,20 @@ Future<Map<String, Map<String, String>>> init() async {
     fenix: true,
   );
   Get.lazyPut(() => SplashController(splashService: Get.find()), fenix: true);
+
+  // App version (AP-06): checked by the splash; kept for the account footer
+  Get.lazyPut<AppVersionRepositoryInterface>(
+    () => AppVersionRepository(
+      apiClient: Get.find(),
+      sharedPreferences: Get.find(),
+    ),
+    fenix: true,
+  );
+  Get.lazyPut<AppVersionServiceInterface>(
+    () => AppVersionService(appVersionRepository: Get.find()),
+    fenix: true,
+  );
+  Get.put(AppVersionController(appVersionService: Get.find()), permanent: true);
 
   // Auth
   Get.lazyPut<AuthRepositoryInterface>(
@@ -351,6 +375,20 @@ Future<Map<String, Map<String, String>>> init() async {
     fenix: true,
   );
   Get.lazyPut(() => InquiryController(inquiryService: Get.find()), fenix: true);
+
+  // Notification preferences (AP-04)
+  Get.lazyPut<PreferencesRepositoryInterface>(
+    () => PreferencesRepository(apiClient: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut<PreferencesServiceInterface>(
+    () => PreferencesService(preferencesRepository: Get.find()),
+    fenix: true,
+  );
+  Get.lazyPut(
+    () => PreferencesController(preferencesService: Get.find()),
+    fenix: true,
+  );
 
   // Customer centre (public support portal; slug from the storefront home)
   Get.lazyPut<SupportRepositoryInterface>(

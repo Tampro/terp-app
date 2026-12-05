@@ -29,6 +29,9 @@ import 'package:homeplus_express/features/item/screens/category_items_screen.dar
 import 'package:homeplus_express/features/item/screens/collection_screen.dart';
 import 'package:homeplus_express/features/item/screens/item_detail_screen.dart';
 import 'package:homeplus_express/features/splash/screens/splash_screen.dart';
+import 'package:homeplus_express/features/app_version/screens/update_required_screen.dart';
+import 'package:homeplus_express/features/preferences/screens/consent_history_screen.dart';
+import 'package:homeplus_express/features/preferences/screens/notification_settings_screen.dart';
 import 'package:homeplus_express/features/store/screens/store_screen.dart';
 import 'package:homeplus_express/util/material.dart';
 
@@ -62,6 +65,9 @@ class RouteHelper {
   static const String itemQuestions = '/item/questions';
   static const String support = '/support';
   static const String supportPage = '/support/page';
+  static const String updateRequired = '/update-required';
+  static const String notificationSettings = '/settings/notifications';
+  static const String consentHistory = '/settings/notifications/history';
 
   static String getInitialRoute() => initial;
 
@@ -128,6 +134,9 @@ class RouteHelper {
   }) =>
       '$itemQuestions?${_query({'id': itemId, 'store': storeId, 'name': itemName})}';
   static String getSupportRoute() => support;
+  static String getUpdateRequiredRoute() => updateRequired;
+  static String getNotificationSettingsRoute() => notificationSettings;
+  static String getConsentHistoryRoute() => consentHistory;
   static String getSupportPageRoute(
     String slug,
     String pageSlug, {
@@ -259,6 +268,12 @@ class RouteHelper {
       ),
     ),
     GetPage(name: support, page: () => const SupportScreen()),
+    GetPage(name: updateRequired, page: () => const UpdateRequiredScreen()),
+    GetPage(
+      name: notificationSettings,
+      page: () => const NotificationSettingsScreen(),
+    ),
+    GetPage(name: consentHistory, page: () => const ConsentHistoryScreen()),
     GetPage(
       name: supportPage,
       page: () => SupportPageScreen(

@@ -73,6 +73,16 @@ def main() -> int:
         # 1. Splash → dashboard, Korean by default (not the ERP staff 'vi').
         check("default language is ko", s.has("홈플러스 익스프레스", timeout=30))
 
+        # 1b. AP-06 version check: with no policy (404 STO_043), an older build
+        # below latestVersion, or a slow backend the app must still reach the
+        # dashboard. Only a REQUIRED policy may show the blocking update screen.
+        src = driver.page_source
+        check(
+            "version check does not block the dashboard",
+            "업데이트가 필요해요" not in src and "매장 선택" in src,
+            "update screen shown or dashboard missing",
+        )
+
         # 2. Store selection by location (emulator geo fix near Seocho).
         s.by_desc("매장 선택", partial=True).click()
         loc = s.has("현재 위치", timeout=10)
